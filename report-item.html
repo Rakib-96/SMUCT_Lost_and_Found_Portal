@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report Item | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/report.css">
+</head>
+<body class="app-body">
+  <header class="sub-header">
+    <div class="sub-header-inner">
+      <div class="sub-header-left">
+        <button type="button" class="back-btn" data-go-back data-fallback="home.html" aria-label="Go back" data-icon="arrowLeft"></button>
+        <h1 class="header-title">Report Item</h1>
+      </div>
+      <a href="profile.html" class="avatar-link" aria-label="Go to Profile">
+        <img src="assets/images/avatar-sarah.jpg" alt="Student avatar" data-user-avatar>
+      </a>
+    </div>
+  </header>
+
+  <main class="narrow-container">
+    <div class="type-toggle" role="tablist" aria-label="Report type">
+      <button type="button" class="toggle-pill active" data-report-type="lost">Lost Item</button>
+      <button type="button" class="toggle-pill" data-report-type="found">Found Item</button>
+    </div>
+
+    <div id="reportMessage" class="form-message hidden" role="alert"></div>
+
+    <form id="reportForm" novalidate>
+      <section class="report-card">
+        <div class="section-row-head">
+          <span class="section-label flex-between"><span data-icon="camera" data-icon-size="svg-icon-sm"></span> Photos</span>
+          <span class="section-sub">1 photo required</span>
+        </div>
+
+        <div class="photo-strip">
+          <label for="photoUploadInput" class="add-photo-tile">
+            <span data-icon="camera"></span>
+            <span>Add Photo</span>
+          </label>
+          <input type="file" id="photoUploadInput" accept="image/*" multiple class="hidden">
+          <div id="photoPreviewList" class="photo-strip"></div>
+        </div>
+
+        <div class="sample-photo-row">
+          <span class="callout-sub">Upload multiple images or attach a quick sample</span>
+          <button type="button" id="addSamplePhotoBtn" class="btn btn-outline btn-sm">+ Sample Photo</button>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <div class="section-row-head">
+          <label for="itemTitle" class="section-label">Item Title</label>
+          <span class="input-icon" data-icon="edit" data-icon-size="svg-icon-sm"></span>
+        </div>
+        <div class="input-box">
+          <input type="text" id="itemTitle" class="form-input" placeholder="e.g. Matte Navy Hydro Flask" value="Matte Navy Hydro Flask" required>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <div class="section-row-head">
+          <span class="section-label">Category</span>
+          <span id="selectedCatLabel" class="section-sub">Accessories</span>
+        </div>
+        <div class="category-chips">
+          <button type="button" class="cat-chip" data-cat-chip="Electronics">Electronics</button>
+          <button type="button" class="cat-chip" data-cat-chip="Cards &amp; IDs">ID &amp; Cards</button>
+          <button type="button" class="cat-chip" data-cat-chip="Keys">Keys</button>
+          <button type="button" class="cat-chip" data-cat-chip="Bags">Bags</button>
+          <button type="button" class="cat-chip active" data-cat-chip="Accessories">Accessories</button>
+          <button type="button" class="cat-chip" data-cat-chip="Books &amp; Notes">Books &amp; Notes</button>
+          <button type="button" class="cat-chip" data-cat-chip="Clothing">Clothing</button>
+        </div>
+      </section>
+
+      <section class="report-card">
+        <div class="section-row-head">
+          <label for="itemLocation" class="section-label">Location on Campus</label>
+        </div>
+        <div class="input-box">
+          <span class="input-icon" data-icon="pin"></span>
+          <select id="itemLocation" class="form-select" required>
+            <option value="Central Library">Central Library</option>
+            <option value="Library 9th Floor">Library 9th Floor</option>
+            <option value="Faculty Hall">Faculty Hall</option>
+            <option value="Building A - Room 204">Building A - Room 204</option>
+            <option value="Building B - Hall">Building B - Hall</option>
+            <option value="Cafeteria Lounge">Cafeteria Lounge</option>
+            <option value="Auditorium">Auditorium</option>
+            <option value="Sports Field">Sports Field</option>
+            <option value="Student Affairs">Student Affairs</option>
+          </select>
+        </div>
+      </section>
+
+      <div class="meta-two-col">
+        <section class="report-card">
+          <div class="section-row-head">
+            <label for="itemDateTime" class="section-label flex-between"><span data-icon="calendar" data-icon-size="svg-icon-sm"></span> Date &amp; Time</label>
+          </div>
+          <div class="input-box">
+            <input type="text" id="itemDateTime" class="form-input" value="Today, 2:15 PM" required>
+          </div>
+        </section>
+
+        <section class="report-card">
+          <div class="section-row-head">
+            <label for="itemVerification" class="section-label flex-between"><span data-icon="shield" data-icon-size="svg-icon-sm"></span> Verification</label>
+          </div>
+          <div class="input-box">
+            <select id="itemVerification" class="form-select">
+              <option value="instant">Instant Match On</option>
+              <option value="standard">Standard Review</option>
+            </select>
+          </div>
+        </section>
+      </div>
+
+      <section class="report-card">
+        <div class="section-row-head">
+          <label for="itemDetails" class="section-label">Distinctive details or markings</label>
+        </div>
+        <div class="input-box">
+          <textarea id="itemDetails" class="form-textarea" placeholder="Describe stickers, scratches, serial numbers, or contents..." required>Small sticker of SMUCT Robotics club on the cap. A subtle dent on the bottom stainless rim.</textarea>
+        </div>
+      </section>
+
+      <div class="privacy-note">
+        <span data-icon="shield" data-icon-size="svg-icon-sm"></span>
+        <span>Your personal contact details stay hidden until a match is confirmed by you.</span>
+      </div>
+
+      <button type="submit" id="submitReportBtn" class="btn btn-primary btn-block">Post Lost Report</button>
+    </form>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/report.js"></script>
+</body>
+</html>

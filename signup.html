@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+  <header class="sub-header">
+    <div class="sub-header-inner">
+      <div class="sub-header-left">
+        <a href="index.html" class="back-btn" aria-label="Back to Login" data-icon="arrowLeft"></a>
+        <h1 class="header-title">Sign Up</h1>
+      </div>
+      <img src="assets/icons/smuct-logo.png" alt="SMUCT L&amp;F Logo" class="brand-logo">
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-hero">
+      <div class="auth-logo-wrap">
+        <img src="assets/icons/smuct-logo.png" alt="SMUCT Lost and Found Emblem">
+      </div>
+      <div class="auth-kicker">Official Portal</div>
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-subtitle">Join the SMUCT campus community to recover or report lost belongings</p>
+    </section>
+
+    <section class="auth-card">
+      <div id="signupMessage" class="form-message hidden" role="alert"></div>
+
+      <form id="signupForm" novalidate>
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="fullName" class="form-label">Full Name</label>
+            <span class="form-hint">Required</span>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="user"></span>
+            <input type="text" id="fullName" class="form-input" placeholder="e.g. Mahfuzur Rahman" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="signupEmail" class="form-label">University Email</label>
+            <span class="form-hint">@smuct.ac.bd</span>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="graduation"></span>
+            <input type="email" id="signupEmail" class="form-input" placeholder="student.id@smuct.ac.bd" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="studentId" class="form-label">Student / Staff ID</label>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="idCard"></span>
+            <input type="text" id="studentId" class="form-input" placeholder="e.g. 211071042" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="department" class="form-label">Department</label>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="building"></span>
+            <input type="text" id="department" class="form-input" placeholder="e.g. CSE" list="deptSuggestions" required>
+            <datalist id="deptSuggestions">
+              <option value="CSE"></option>
+              <option value="BBA"></option>
+              <option value="Architecture"></option>
+              <option value="Fashion Design"></option>
+              <option value="Graphic Design"></option>
+              <option value="English"></option>
+            </datalist>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="signupPassword" class="form-label">Password</label>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="lock"></span>
+            <input type="password" id="signupPassword" class="form-input" placeholder="At least 8 characters" required>
+            <button type="button" class="toggle-pw-btn" data-toggle-pw="signupPassword" data-icon="eye" aria-label="Show password"></button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="confirmPassword" class="form-label">Confirm Password</label>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="shield"></span>
+            <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter password" required>
+            <button type="button" class="toggle-pw-btn" data-toggle-pw="confirmPassword" data-icon="eye" aria-label="Show password"></button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="agreeTerms">
+          <span>I agree to the <strong>Campus Community Guidelines</strong> and authorize student status validation.</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Create Account</span>
+          <span data-icon="arrowRight"></span>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already have an account? <a href="index.html" class="text-link">Log In</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

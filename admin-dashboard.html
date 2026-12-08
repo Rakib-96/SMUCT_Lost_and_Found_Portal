@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="admin-dashboard.html" class="brand-link">
+        <img src="assets/icons/smuct-logo.png" alt="SMUCT L&amp;F Logo" class="brand-logo">
+        <span>Admin Dashboard</span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="notifBtn" class="icon-btn" aria-label="Notifications">
+          <span data-icon="bell"></span>
+          <span class="notif-dot"></span>
+        </button>
+        <div id="notifPanel" class="notif-panel hidden" aria-live="polite"></div>
+        <img src="assets/icons/smuct-logo.png" alt="SMUCT Badge" class="brand-logo">
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <section class="card console-card">
+      <div class="console-top">
+        <div class="console-brand">
+          <img src="assets/icons/smuct-logo.png" alt="Admin Console Logo" class="brand-logo">
+          <span>Admin Console &bull;</span>
+        </div>
+        <span class="admin-badge flex-between"><span data-icon="check" data-icon-size="svg-icon-sm"></span> Admin</span>
+      </div>
+
+      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
+        <button type="button" class="admin-tab" data-admin-tab="posts">Posts</button>
+        <button type="button" class="admin-tab" data-admin-tab="claims">Claims</button>
+        <button type="button" class="admin-tab" data-admin-tab="users">Users</button>
+      </div>
+    </section>
+
+    <section data-admin-panel="dashboard">
+      <div class="stats-grid">
+        <article class="stat-card">
+          <div class="stat-icon blue" data-icon="file"></div>
+          <div id="adminActivePosts" class="stat-value">142</div>
+          <div class="stat-name">Active Posts</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon rose" data-icon="lock"></div>
+          <div id="adminPendingClaims" class="stat-value">8</div>
+          <div class="stat-name">Pending Claims</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon emerald" data-icon="check"></div>
+          <div id="adminResolvedItems" class="stat-value">389</div>
+          <div class="stat-name">Resolved Items</div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-icon indigo" data-icon="users"></div>
+          <div id="adminUsersCount" class="stat-value">2,450</div>
+          <div class="stat-name">Registered Users</div>
+        </article>
+      </div>
+
+      <section class="card split-card">
+        <div class="split-header">
+          <h2 class="card-title">Category Split</h2>
+          <span id="splitTotalLabel" class="split-total">142 Reported</span>
+        </div>
+        <div class="split-bar" aria-label="Category distribution">
+          <div class="seg-electronics"></div>
+          <div class="seg-cards"></div>
+          <div class="seg-keys"></div>
+          <div class="seg-bags"></div>
+        </div>
+        <div class="split-legend">
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch swatch-electronics"></span> Electronics</span>
+            <strong>45%</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch swatch-cards"></span> Cards &amp; IDs</span>
+            <strong>25%</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch swatch-keys"></span> Keys</span>
+            <strong>15%</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-left"><span class="legend-swatch swatch-bags"></span> Bags</span>
+            <strong>15%</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="admin-section-head">
+        <h2 class="admin-section-title">Claim Approvals</h2>
+      </div>
+      <div id="claimApprovalsList"></div>
+
+      <div class="admin-section-head">
+        <h2 class="admin-section-title">Flagged Moderation</h2>
+        <span id="flaggedCountLabel" class="flag-count">2 New</span>
+      </div>
+      <div id="flaggedList"></div>
+    </section>
+
+    <section data-admin-panel="posts" class="hidden">
+      <div class="admin-section-head">
+        <h2 class="admin-section-title">All Campus Posts</h2>
+      </div>
+      <div id="adminPostsList"></div>
+    </section>
+
+    <section data-admin-panel="claims" class="hidden">
+      <div class="admin-section-head">
+        <h2 class="admin-section-title">Ownership Claims Queue</h2>
+      </div>
+      <div id="adminAllClaimsList"></div>
+    </section>
+
+    <section data-admin-panel="users" class="hidden">
+      <div class="admin-section-head">
+        <h2 class="admin-section-title">Registered Campus Users</h2>
+      </div>
+      <div id="adminUsersList"></div>
+    </section>
+  </main>
+
+  <div id="adminModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="adminModalTitle" class="modal-title">Review Details</h3>
+        <button type="button" id="closeAdminModal" class="back-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="adminModalBody"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

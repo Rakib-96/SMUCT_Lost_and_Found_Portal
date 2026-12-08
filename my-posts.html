@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Posts | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body class="app-body">
+  <header class="sub-header">
+    <div class="sub-header-inner">
+      <div class="sub-header-left">
+        <button type="button" class="back-btn" data-go-back data-fallback="home.html" aria-label="Go back" data-icon="arrowLeft"></button>
+        <h1 class="header-title">My Posts</h1>
+      </div>
+      <a href="report-item.html" class="btn btn-primary btn-sm">+ Report</a>
+    </div>
+  </header>
+
+  <main class="narrow-container">
+    <div class="filter-pills-row">
+      <button type="button" class="btn btn-outline btn-sm active" data-post-filter="all">All</button>
+      <button type="button" class="btn btn-outline btn-sm" data-post-filter="lost">Lost</button>
+      <button type="button" class="btn btn-outline btn-sm" data-post-filter="found">Found</button>
+      <button type="button" class="btn btn-outline btn-sm" data-post-filter="resolved">Resolved</button>
+    </div>
+
+    <div id="myPostsList" class="manage-list"></div>
+
+    <div id="myPostsEmpty" class="empty-state hidden">
+      <h3>No posts in this view</h3>
+      <p>Report a lost or found item on campus to track it here.</p>
+      <a href="report-item.html" class="btn btn-primary btn-sm">Post Report</a>
+    </div>
+  </main>
+
+  <div id="editPostModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editPostTitleHeading">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editPostTitleHeading" class="modal-title">Edit Report</h3>
+        <button type="button" id="closeEditModal" class="back-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="editPostForm">
+        <input type="hidden" id="editPostId">
+        <div class="form-group">
+          <label for="editPostTitle" class="form-label">Item Title</label>
+          <div class="input-box">
+            <input type="text" id="editPostTitle" class="form-input" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editPostLocation" class="form-label">Location</label>
+          <div class="input-box">
+            <input type="text" id="editPostLocation" class="form-input" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editPostStatus" class="form-label">Status</label>
+          <div class="input-box">
+            <select id="editPostStatus" class="form-select">
+              <option value="lost">Lost</option>
+              <option value="found">Found</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editPostDesc" class="form-label">Details</label>
+          <div class="input-box">
+            <textarea id="editPostDesc" class="form-textarea" required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item active">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

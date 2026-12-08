@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Item Details | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/item-details.css">
+</head>
+<body class="app-body">
+  <header class="sub-header">
+    <div class="sub-header-inner">
+      <div class="sub-header-left">
+        <button type="button" class="back-btn" data-go-back data-fallback="home.html" aria-label="Go back" data-icon="arrowLeft"></button>
+        <h1 class="header-title">Item Details</h1>
+      </div>
+      <a href="profile.html" class="avatar-link" aria-label="Go to Profile">
+        <img src="assets/images/avatar-sarah.jpg" alt="Student avatar" data-user-avatar>
+      </a>
+    </div>
+  </header>
+
+  <main class="narrow-container">
+    <section class="detail-hero">
+      <img id="detailImage" src="assets/images/airpods-pro.jpg" alt="Reported item" class="detail-hero-img">
+      <div class="detail-hero-top">
+        <span id="detailStatusBadge" class="badge badge-found">FOUND PROPERTY</span>
+        <div class="detail-top-actions">
+          <button type="button" id="detailBookmarkBtn" class="glass-icon-btn" aria-label="Bookmark item" data-icon="bookmark"></button>
+          <button type="button" id="detailShareBtn" class="glass-icon-btn" aria-label="Share item" data-icon="share"></button>
+        </div>
+      </div>
+      <div class="detail-hero-bar">
+        <span class="flex-between"><span data-icon="pin" data-icon-size="svg-icon-sm"></span> <span id="detailLocationBar">Building A - Room 204</span></span>
+        <span class="flex-between"><span data-icon="clock" data-icon-size="svg-icon-sm"></span> <span id="detailTimeBar">2h ago</span></span>
+      </div>
+    </section>
+
+    <section class="detail-meta-row">
+      <div>
+        <div class="detail-kicker-row">
+          <span id="detailCategory" class="detail-category">ELECTRONICS</span>
+          <span class="custodian-pill">Custodian Logged</span>
+        </div>
+        <h2 id="detailTitle" class="detail-title">AirPods Pro (2nd Gen)</h2>
+        <p id="detailSubtitle" class="detail-subtitle">MagSafe Charging Case included</p>
+      </div>
+      <div class="ref-box">
+        <span class="ref-label">Ref ID</span>
+        <span id="detailRefId" class="ref-code">#8842</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="field-note-label">Field Note</div>
+      <p id="detailFieldNote" class="field-note-text"></p>
+    </section>
+
+    <section class="custodian-grid">
+      <div class="custodian-card">
+        <div class="custodian-icon" data-icon="shield"></div>
+        <div>
+          <div class="custodian-key">Logged By</div>
+          <div id="detailLoggedBy" class="custodian-val">Campus Safety</div>
+        </div>
+      </div>
+      <div class="custodian-card">
+        <div class="custodian-icon" data-icon="building"></div>
+        <div>
+          <div class="custodian-key">Held At</div>
+          <div id="detailHeldAt" class="custodian-val">Student Affairs</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card security-card">
+      <div class="security-left">
+        <div class="custodian-icon" data-icon="lock"></div>
+        <div>
+          <div class="custodian-val">Identity Secured</div>
+          <div class="callout-sub">Proof of ownership required</div>
+        </div>
+      </div>
+      <span id="detailLevel" class="level-badge">Level 2</span>
+    </section>
+
+    <section class="card">
+      <div class="claim-head">
+        <span class="section-label flex-between"><span data-icon="shield" data-icon-size="svg-icon-sm"></span> Claim This Property</span>
+        <span class="instant-badge">Instant Review</span>
+      </div>
+      <p class="claim-helper">To protect campus owners, specify distinctive markings, connected device initials, or provide a purchase invoice.</p>
+
+      <div id="claimMessage" class="form-message hidden" role="alert"></div>
+
+      <form id="claimForm" novalidate>
+        <div class="form-group">
+          <label for="ownershipDesc" class="form-label">Ownership Description</label>
+          <div class="input-box">
+            <textarea id="ownershipDesc" class="form-textarea" placeholder="e.g. Case has small scratch on bottom hinge, device is named 'Sam's AirPods'..." required></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Photo Evidence (Optional)</span>
+          <label for="claimEvidenceInput" class="evidence-drop">
+            <div class="evidence-title">+ Upload Screenshot or Serial ID</div>
+            <div class="evidence-sub">PNG, JPG, or Receipt up to 10MB</div>
+          </label>
+          <input type="file" id="claimEvidenceInput" accept="image/*" class="hidden">
+
+          <div id="evidencePreviewWrap" class="evidence-preview-wrap hidden">
+            <img id="evidencePreviewImg" src="assets/images/airpods-pro.jpg" alt="Claim evidence preview" class="evidence-preview-thumb">
+            <span id="evidencePreviewName" class="callout-sub">evidence.jpg</span>
+          </div>
+        </div>
+
+        <div class="claim-submit-row">
+          <button type="button" id="claimHelpBtn" class="help-circle-btn" aria-label="Verification tips">?</button>
+          <button type="submit" class="btn btn-primary btn-block">Submit Ownership Claim</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/item-details.js"></script>
+</body>
+</html>

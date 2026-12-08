@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Feed | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="home.html" class="brand-link">
+        <img src="assets/icons/smuct-logo.png" alt="SMUCT L&amp;F Logo" class="brand-logo">
+        <span>SMUCT Lost &amp; Found</span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="notifBtn" class="icon-btn" aria-label="Notifications">
+          <span data-icon="bell"></span>
+          <span class="notif-dot"></span>
+        </button>
+        <div id="notifPanel" class="notif-panel hidden" aria-live="polite"></div>
+        <a href="profile.html" class="avatar-link" aria-label="Go to Profile">
+          <img src="assets/images/avatar-sarah.jpg" alt="Student avatar" data-user-avatar>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <section class="feed-intro">
+      <div class="live-tag">
+        <span class="live-dot"></span>
+        <span>Live Campus Feed</span>
+      </div>
+      <div class="feed-title-row">
+        <h1 class="feed-title">Explore Feed</h1>
+        <span class="campus-pill">
+          <span data-icon="pin" data-icon-size="svg-icon-sm"></span>
+          <span>SMUCT Campus</span>
+        </span>
+      </div>
+    </section>
+
+    <section class="feed-search-box" aria-label="Search feed">
+      <span class="input-icon" data-icon="search"></span>
+      <input type="search" id="feedSearchInput" placeholder="Search items, tags, buildings...">
+      <a href="search.html" class="filter-link-btn" aria-label="Open advanced filters" data-icon="sliders"></a>
+    </section>
+
+    <section class="feed-controls">
+      <div class="status-tabs" role="tablist" aria-label="Filter by status">
+        <button type="button" id="filterAll" class="pill-tab active" data-status-filter="all">All</button>
+        <button type="button" id="filterLost" class="pill-tab" data-status-filter="lost">Lost</button>
+        <button type="button" id="filterFound" class="pill-tab" data-status-filter="found">Found</button>
+      </div>
+      <div class="sort-row">
+        <label for="feedSortSelect" class="hidden">Sort items</label>
+        <select id="feedSortSelect" class="sort-select">
+          <option value="latest">Sorted by latest</option>
+          <option value="oldest">Sorted by oldest</option>
+          <option value="title">Sorted A-Z</option>
+        </select>
+      </div>
+    </section>
+
+    <section aria-label="Lost and found items">
+      <div id="feedGrid" class="items-grid"></div>
+      <div id="feedEmpty" class="empty-state hidden">
+        <h3>No matching items</h3>
+        <p>Try clearing your search or checking advanced campus filters.</p>
+        <a href="search.html" class="btn btn-outline btn-sm">Open Filters</a>
+      </div>
+    </section>
+
+    <section class="report-callout">
+      <div class="callout-left">
+        <div class="callout-icon" data-icon="thumbsUp"></div>
+        <div>
+          <div class="callout-title">Found something on campus?</div>
+          <div class="callout-sub">Turn it in to help fellow students fast</div>
+        </div>
+      </div>
+      <a href="report-item.html" class="btn btn-outline btn-sm">Report</a>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item active">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

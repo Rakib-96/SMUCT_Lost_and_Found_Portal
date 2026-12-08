@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search &amp; Filters | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/search.css">
+</head>
+<body class="app-body">
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="home.html" class="brand-link">
+        <img src="assets/icons/smuct-logo.png" alt="SMUCT L&amp;F Logo" class="brand-logo">
+        <span>SMUCT Lost &amp; Found</span>
+      </a>
+
+      <div class="header-actions">
+        <button type="button" id="notifBtn" class="icon-btn" aria-label="Notifications">
+          <span data-icon="bell"></span>
+          <span class="notif-dot"></span>
+        </button>
+        <div id="notifPanel" class="notif-panel hidden" aria-live="polite"></div>
+        <a href="profile.html" class="avatar-link" aria-label="Go to Profile">
+          <img src="assets/images/avatar-sarah.jpg" alt="Student avatar" data-user-avatar>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <section class="filter-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <span data-icon="sliders"></span>
+          <h1 class="sheet-title">Filters</h1>
+        </div>
+        <button type="button" id="resetFiltersBtn" class="reset-btn">Reset</button>
+      </div>
+
+      <div class="form-group">
+        <div class="input-box">
+          <span class="input-icon" data-icon="search"></span>
+          <input type="search" id="searchKeywordInput" class="form-input" placeholder="Search by item name, brand, or detail...">
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h2 class="filter-heading">Report Status</h2>
+        <div class="chip-group">
+          <button type="button" class="filter-chip" data-filter-group="status" data-filter-value="all">All Items</button>
+          <button type="button" class="filter-chip" data-filter-group="status" data-filter-value="lost">Lost Only</button>
+          <button type="button" class="filter-chip active" data-filter-group="status" data-filter-value="found">Found Only</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h2 class="filter-heading">Item Category</h2>
+        <div class="chip-group">
+          <button type="button" class="filter-chip active" data-filter-group="category" data-filter-value="Electronics">
+            <span data-icon="laptop" data-icon-size="svg-icon-sm"></span> Electronics
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="category" data-filter-value="Keys">
+            <span data-icon="key" data-icon-size="svg-icon-sm"></span> Keys
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="category" data-filter-value="Cards &amp; IDs">
+            <span data-icon="idCard" data-icon-size="svg-icon-sm"></span> Cards &amp; IDs
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="category" data-filter-value="Accessories">
+            <span data-icon="watch" data-icon-size="svg-icon-sm"></span> Accessories
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="category" data-filter-value="Bags">
+            <span data-icon="bag" data-icon-size="svg-icon-sm"></span> Bags
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h2 class="filter-heading">Campus Location</h2>
+        <div class="chip-group">
+          <button type="button" class="filter-chip active" data-filter-group="location" data-filter-value="Library">
+            <span data-icon="building" data-icon-size="svg-icon-sm"></span> Library
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="location" data-filter-value="Faculty Hall">
+            <span data-icon="graduation" data-icon-size="svg-icon-sm"></span> Faculty Hall
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="location" data-filter-value="Sports Field">
+            <span data-icon="trophy" data-icon-size="svg-icon-sm"></span> Sports Field
+          </button>
+          <button type="button" class="filter-chip" data-filter-group="location" data-filter-value="Cafeteria">
+            <span data-icon="utensils" data-icon-size="svg-icon-sm"></span> Cafeteria
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <h2 class="filter-heading">Date Window</h2>
+        <div class="chip-group">
+          <button type="button" class="filter-chip" data-filter-group="dateWindow" data-filter-value="24h">Past 24h</button>
+          <button type="button" class="filter-chip active" data-filter-group="dateWindow" data-filter-value="7d">Past 7 days</button>
+          <button type="button" class="filter-chip" data-filter-group="dateWindow" data-filter-value="30d">This Month</button>
+        </div>
+      </div>
+
+      <button type="button" id="showResultsBtn" class="btn btn-primary btn-block">
+        <span data-icon="filter"></span>
+        <span>Show Results</span>
+      </button>
+    </section>
+
+    <section id="resultsSection">
+      <div class="results-header">
+        <h2 class="results-title">Matching Campus Items</h2>
+        <span id="resultsCount" class="results-count">0 items found</span>
+      </div>
+
+      <div id="searchResultsGrid" class="items-grid"></div>
+
+      <div id="searchEmpty" class="empty-state hidden">
+        <h3>No exact matches for those filters</h3>
+        <p>Try switching Report Status to "All Items" or clearing category and location filters.</p>
+        <button type="button" id="clearEmptyFiltersBtn" class="btn btn-outline btn-sm">Show All Items</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item active">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/search.js"></script>
+</body>
+</html>

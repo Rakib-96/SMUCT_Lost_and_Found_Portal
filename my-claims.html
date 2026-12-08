@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Claims | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/profile.css">
+</head>
+<body class="app-body">
+  <header class="sub-header">
+    <div class="sub-header-inner">
+      <div class="sub-header-left">
+        <a href="profile.html" class="back-btn" aria-label="Back to Profile" data-icon="arrowLeft"></a>
+        <h1 class="header-title">My Claims</h1>
+      </div>
+      <a href="profile.html" class="avatar-link" aria-label="Go to Profile">
+        <img src="assets/images/avatar-sarah.jpg" alt="Student avatar" data-user-avatar>
+      </a>
+    </div>
+  </header>
+
+  <main class="narrow-container">
+    <div class="filter-pills-row">
+      <button type="button" class="btn btn-outline btn-sm active" data-claim-filter="all">All</button>
+      <button type="button" class="btn btn-outline btn-sm" data-claim-filter="pending">Pending</button>
+      <button type="button" class="btn btn-outline btn-sm" data-claim-filter="approved">Approved</button>
+      <button type="button" class="btn btn-outline btn-sm" data-claim-filter="rejected">Rejected</button>
+    </div>
+
+    <div id="myClaimsList" class="manage-list"></div>
+
+    <div id="myClaimsEmpty" class="empty-state hidden">
+      <h3>No ownership claims found</h3>
+      <p>Open any found item from the feed to submit an ownership claim.</p>
+      <a href="home.html" class="btn btn-primary btn-sm">Browse Feed</a>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <a href="home.html" class="nav-item">
+      <span data-icon="home"></span>
+      <span>Home</span>
+    </a>
+    <a href="search.html" class="nav-item">
+      <span data-icon="search"></span>
+      <span>Search</span>
+    </a>
+    <a href="report-item.html" class="nav-report-wrap" aria-label="Report Lost or Found Item">
+      <span class="nav-report-btn" data-icon="plus"></span>
+    </a>
+    <a href="my-posts.html" class="nav-item">
+      <span data-icon="box"></span>
+      <span>My Posts</span>
+    </a>
+    <a href="profile.html" class="nav-item active">
+      <span data-icon="user"></span>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

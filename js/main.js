@@ -1,0 +1,243 @@
+// Shared helpers, crisp line SVG icons, storage, cards, and navigation
+
+const STORAGE_KEYS = {
+  user: "smuct_current_user",
+  usersList: "smuct_registered_users",
+  items: "smuct_items",
+  savedIds: "smuct_saved_ids",
+  claims: "smuct_claims",
+  adminClaims: "smuct_admin_claims",
+  flagged: "smuct_flagged",
+  stats: "smuct_admin_stats",
+  prefs: "smuct_notif_prefs"
+};
+
+const ICONS = {
+  home: '<path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>',
+  plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+  box: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 13h4"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 19c1.2-3.2 4-4.8 7-4.8s5.8 1.6 7 4.8"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5c2.2.4 3.8 1.8 4.5 4.5"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/>',
+  eyeOff: '<path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 5.1-5.9"/><path d="M9.9 4.2A10.2 10.2 0 0 1 12 4c6.5 0 10 7 10 7a17.5 17.5 0 0 1-2.5 3.6"/><path d="M2 2l20 20"/>',
+  arrowLeft: '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
+  arrowRight: '<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>',
+  building: '<path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M9 12h2"/><path d="M13 12h2"/><path d="M9 16h2"/><path d="M13 16h2"/>',
+  graduation: '<path d="M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+  idCard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6.5 16c.8-1.5 4.2-1.5 5 0"/><path d="M14 10h4"/><path d="M14 14h3"/>',
+  shield: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/>',
+  check: '<path d="M5 12l4.5 4.5L19 7"/>',
+  pin: '<path d="M12 21s-6-5.5-6-11a6 6 0 1 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  sliders: '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+  filter: '<path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"/>',
+  bookmark: '<path d="M6 4h12v17l-6-4-6 4V4z"/>',
+  bookmarkFilled: '<path d="M6 4h12v17l-6-4-6 4V4z" fill="currentColor"/>',
+  share: '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  camera: '<path d="M4 7h4l2-2h4l2 2h4v12H4V7z"/><circle cx="12" cy="13" r="3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M3 10h18"/>',
+  laptop: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>',
+  key: '<circle cx="8" cy="14" r="3.5"/><path d="M11 11.5L19 4l2 2-2 2-1.5-1.5"/>',
+  watch: '<circle cx="12" cy="12" r="5"/><path d="M9 7V3h6v4"/><path d="M9 17v4h6v-4"/>',
+  bag: '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  utensils: '<path d="M7 3v18"/><path d="M4 3v6a3 3 0 0 0 6 0V3"/><path d="M17 3v18"/><path d="M17 3c2 2 2 6 0 8"/>',
+  trophy: '<path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M12 15v5"/><path d="M8 20h8"/>',
+  thumbsUp: '<path d="M7 11v9H4v-9h3z"/><path d="M7 11l4-7a2 2 0 0 1 2 2v5h5a2 2 0 0 1 2 2l-1.5 6a2 2 0 0 1-2 1.5H7"/>',
+  file: '<path d="M6 3h8l4 4v14H6V3z"/><path d="M14 3v4h4"/>',
+  checkSquare: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.5 2.5L15.5 9.5"/>',
+  logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+  alert: '<path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/>'
+};
+
+function iconSvg(name, extraClass) {
+  const path = ICONS[name] || ICONS.check;
+  const cls = extraClass ? `svg-icon ${extraClass}` : "svg-icon";
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+}
+
+function hydrateIcons() {
+  document.querySelectorAll("[data-icon]").forEach((el) => {
+    const name = el.getAttribute("data-icon");
+    const sizeClass = el.getAttribute("data-icon-size") || "";
+    el.innerHTML = iconSvg(name, sizeClass);
+  });
+}
+
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage errors in private browsing
+  }
+}
+
+function ensureAppData() {
+  const defaults = [
+    [STORAGE_KEYS.items, INITIAL_ITEMS],
+    [STORAGE_KEYS.claims, INITIAL_CLAIMS],
+    [STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS],
+    [STORAGE_KEYS.flagged, INITIAL_FLAGGED],
+    [STORAGE_KEYS.savedIds, ["8842"]],
+    [STORAGE_KEYS.stats, { activePosts: 142, pendingClaims: 8, resolvedItems: 389, registeredUsers: 2450 }],
+    [STORAGE_KEYS.prefs, { matchAlerts: true, claimUpdates: true, emailDigest: false }]
+  ];
+  defaults.forEach(([key, val]) => {
+    if (!readStorage(key, null)) writeStorage(key, val);
+  });
+}
+
+function getCurrentUser() {
+  return readStorage(STORAGE_KEYS.user, DEFAULT_USER);
+}
+
+function getItems() {
+  ensureAppData();
+  return readStorage(STORAGE_KEYS.items, INITIAL_ITEMS);
+}
+
+function saveItems(items) {
+  writeStorage(STORAGE_KEYS.items, items);
+}
+
+function getSavedIds() {
+  ensureAppData();
+  return readStorage(STORAGE_KEYS.savedIds, []);
+}
+
+function toggleBookmark(itemId) {
+  const saved = getSavedIds();
+  const exists = saved.includes(itemId);
+  const updated = exists ? saved.filter((id) => id !== itemId) : [...saved, itemId];
+  writeStorage(STORAGE_KEYS.savedIds, updated);
+  showToast(exists ? "Removed from Saved Items" : "Saved to your profile");
+  return !exists;
+}
+
+function showToast(message) {
+  let toast = document.getElementById("appToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "appToast";
+    toast.className = "toast hidden";
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.remove("hidden");
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.add("hidden"), 2400);
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text == null ? "" : String(text);
+  return div.innerHTML;
+}
+
+function createItemCardHTML(item, savedIds) {
+  const isSaved = savedIds.includes(item.id);
+  const statusClass = item.status === "resolved" ? "badge-resolved" : item.status === "found" ? "badge-found" : "badge-lost";
+  const dotClass = item.status === "found" ? "dot-found" : "dot-lost";
+
+  return `
+    <article class="item-card" data-id="${item.id}">
+      <a href="item-details.html?id=${encodeURIComponent(item.id)}" class="item-card-media">
+        <img src="${item.image}" alt="${escapeHtml(item.title)}">
+        <div class="item-card-badges">
+          <span class="badge ${statusClass}">
+            <span class="status-dot ${dotClass}"></span>
+            ${item.status.toUpperCase()}
+          </span>
+          <span class="tag-pill">${escapeHtml(item.tag || item.category)}</span>
+        </div>
+      </a>
+      <div class="item-card-body">
+        <a href="item-details.html?id=${encodeURIComponent(item.id)}">
+          <h3 class="item-card-title">${escapeHtml(item.title)}</h3>
+        </a>
+        <div class="item-card-loc">
+          ${iconSvg("pin", "svg-icon-sm")}
+          <span>${escapeHtml(item.location)}</span>
+        </div>
+        <div class="item-card-footer">
+          <span>${escapeHtml(item.dateText)}</span>
+          <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" data-bookmark="${item.id}" aria-label="Bookmark item">
+            ${iconSvg(isSaved ? "bookmarkFilled" : "bookmark", "svg-icon-sm")}
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function initHeaderWidgets() {
+  const user = getCurrentUser();
+  document.querySelectorAll("[data-user-avatar]").forEach((img) => {
+    img.src = user.avatar || "assets/images/avatar-sarah.jpg";
+    img.alt = user.name || "Student Profile";
+  });
+
+  const notifBtn = document.getElementById("notifBtn");
+  const notifPanel = document.getElementById("notifPanel");
+  if (notifBtn && notifPanel) {
+    notifPanel.innerHTML = `
+      <div class="notif-header">
+        <span>Campus Alerts</span>
+        <button type="button" class="btn btn-sm btn-secondary" id="clearNotifBtn">Mark read</button>
+      </div>
+      ${INITIAL_NOTIFICATIONS.map((n) => `
+        <div class="notif-item">
+          <div>${escapeHtml(n.text)}</div>
+          <div class="notif-item-time">${escapeHtml(n.time)}</div>
+        </div>
+      `).join("")}
+    `;
+
+    notifBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      notifPanel.classList.toggle("hidden");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!notifPanel.contains(e.target) && !notifBtn.contains(e.target)) {
+        notifPanel.classList.add("hidden");
+      }
+    });
+
+    document.getElementById("clearNotifBtn").addEventListener("click", () => {
+      const dot = notifBtn.querySelector(".notif-dot");
+      if (dot) dot.classList.add("hidden");
+      notifPanel.classList.add("hidden");
+      showToast("All notifications marked as read");
+    });
+  }
+
+  document.querySelectorAll("[data-go-back]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = btn.getAttribute("data-fallback") || "home.html";
+      }
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  ensureAppData();
+  hydrateIcons();
+  initHeaderWidgets();
+});

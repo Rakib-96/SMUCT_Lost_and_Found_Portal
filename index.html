@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | SMUCT Lost &amp; Found</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+  <header class="sub-header">
+    <div class="sub-header-inner">
+      <div class="sub-header-left">
+        <a href="home.html" class="back-btn" aria-label="Explore feed" data-icon="arrowLeft"></a>
+        <h1 class="header-title">Login</h1>
+      </div>
+      <img src="assets/icons/smuct-logo.png" alt="SMUCT L&amp;F Logo" class="brand-logo">
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-hero">
+      <div class="auth-logo-wrap">
+        <img src="assets/icons/smuct-logo.png" alt="SMUCT Lost and Found Emblem">
+      </div>
+      <div class="auth-kicker">&#9679; SMUCT Central Registry</div>
+      <h2 class="auth-title">SMUCT Lost &amp; Found</h2>
+      <p class="auth-subtitle">Campus Recovery Portal</p>
+    </section>
+
+    <section class="auth-card">
+      <div class="sso-banner">
+        <div class="sso-left">
+          <div class="sso-icon" data-icon="building"></div>
+          <div>
+            <div class="sso-title">SMUCT Student &amp; Staff Portal</div>
+            <div class="sso-desc">Single Sign-On Authentication</div>
+          </div>
+        </div>
+        <span class="sso-check" data-icon="check" data-icon-size="svg-icon-sm"></span>
+      </div>
+
+      <div id="loginMessage" class="form-message hidden" role="alert"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="loginIdentifier" class="form-label">University Email or Student/Staff ID</label>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="mail"></span>
+            <input type="text" id="loginIdentifier" class="form-input" placeholder="id@smuct.ac.bd or ID" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="loginPassword" class="form-label">Password</label>
+          </div>
+          <div class="input-box">
+            <span class="input-icon" data-icon="lock"></span>
+            <input type="password" id="loginPassword" class="form-input" placeholder="Enter your password" required>
+            <button type="button" class="toggle-pw-btn" data-toggle-pw="loginPassword" data-icon="eye" aria-label="Show password"></button>
+          </div>
+        </div>
+
+        <div class="forgot-row">
+          <a href="forgot-password.html" class="text-link">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Log In</span>
+          <span data-icon="arrowRight"></span>
+        </button>
+      </form>
+
+      <div class="demo-fill-row">
+        <button type="button" id="demoStudentBtn" class="btn btn-outline btn-sm">Demo Student</button>
+        <button type="button" id="demoAdminBtn" class="btn btn-outline btn-sm">Demo Admin</button>
+      </div>
+
+      <div class="auth-protocol">
+        <span data-icon="shield" data-icon-size="svg-icon-sm"></span>
+        <span>Encrypted institutional protocol</span>
+      </div>
+    </section>
+
+    <footer class="auth-footer">
+      <div>New here? <a href="signup.html" class="text-link">Create Account / Sign Up</a></div>
+      <div class="univ-caption">Shanto-Mariam University of Creative Technology</div>
+    </footer>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
