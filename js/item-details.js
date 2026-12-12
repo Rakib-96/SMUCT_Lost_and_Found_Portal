@@ -95,7 +95,7 @@ function initDetailsPage() {
   }
 
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeItem) return;
 
@@ -107,9 +107,14 @@ function initDetailsPage() {
       }
 
       const user = getCurrentUser();
+      if (SUPABASE_ENABLED && !user.authId) {
+        messageEl.textContent = "Sign in with your SMUCT account before submitting a claim.";
+        messageEl.className = "form-message error";
+        return;
+      }
       const claims = readStorage(STORAGE_KEYS.claims, []);
       const adminClaims = readStorage(STORAGE_KEYS.adminClaims, []);
-      const newClaimId = `CLM-${Math.floor(315 + Math.random() * 600)}`;
+      const newClaimId = `CLM-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
 
       const newClaim = {
         id: newClaimId,
@@ -138,6 +143,16 @@ function initDetailsPage() {
         status: "Pending"
       };
 
+      try {
+        await createRemoteClaim(newClaim, activeItem, user, claimEvidenceDataUrl);
+      } catch (error) {
+        if (SUPABASE_ENABLED) {
+          reportSupabaseError(error, "submit your claim");
+          messageEl.textContent = error.message;
+          messageEl.className = "form-message error";
+          return;
+        }
+      }
       writeStorage(STORAGE_KEYS.claims, [newClaim, ...claims]);
       writeStorage(STORAGE_KEYS.adminClaims, [newAdminClaim, ...adminClaims]);
 
@@ -159,4 +174,4 @@ function initDetailsPage() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", initDetailsPage);
+document.addEventListener("app:data-ready", initDetailsPage);

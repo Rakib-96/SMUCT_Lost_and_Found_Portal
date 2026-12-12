@@ -137,4 +137,4 @@ function initSearchPage() {
   applySearchFilters();
 }
 
-document.addEventListener("DOMContentLoaded", initSearchPage);
+document.addEventListener("app:data-ready", initSearchPage);

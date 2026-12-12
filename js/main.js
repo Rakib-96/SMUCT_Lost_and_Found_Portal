@@ -109,8 +109,27 @@ function getItems() {
   return readStorage(STORAGE_KEYS.items, INITIAL_ITEMS);
 }
 
-function saveItems(items) {
-  writeStorage(STORAGE_KEYS.items, items);
+async function saveItems(items) {
+  const previousItems = readStorage(STORAGE_KEYS.items, []);
+  const user = getCurrentUser();
+  const nextItems = SUPABASE_ENABLED
+    ? items.map((item) =>
+        !item.authOwnerId && item.ownerId === user.id && user.authId
+          ? { ...item, authOwnerId: user.authId }
+          : item
+      )
+    : items;
+  writeStorage(STORAGE_KEYS.items, nextItems);
+  if (SUPABASE_ENABLED) {
+    try {
+      await saveRemoteItemChanges(previousItems, nextItems);
+    } catch (error) {
+      writeStorage(STORAGE_KEYS.items, previousItems);
+      reportSupabaseError(error, "save item changes");
+      throw error;
+    }
+  }
+  return nextItems;
 }
 
 function getSavedIds() {
@@ -183,13 +202,26 @@ function createItemCardHTML(item, savedIds) {
   `;
 }
 
-function initHeaderWidgets() {
+function getUserAvatar(user) {
+  if (
+    SUPABASE_ENABLED &&
+    (!user.avatar || user.avatar === "assets/images/avatar-sarah.jpg")
+  ) {
+    return "assets/images/avatar-placeholder.svg";
+  }
+  return user.avatar || "assets/images/avatar-sarah.jpg";
+}
+
+function updateHeaderAvatars() {
   const user = getCurrentUser();
   document.querySelectorAll("[data-user-avatar]").forEach((img) => {
-    img.src = user.avatar || "assets/images/avatar-sarah.jpg";
+    img.src = getUserAvatar(user);
     img.alt = user.name || "Student Profile";
   });
+}
 
+function initHeaderWidgets() {
+  updateHeaderAvatars();
   const notifBtn = document.getElementById("notifBtn");
   const notifPanel = document.getElementById("notifPanel");
   if (notifBtn && notifPanel) {
@@ -236,8 +268,13 @@ function initHeaderWidgets() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("app:user-ready", updateHeaderAvatars);
+
+document.addEventListener("DOMContentLoaded", async () => {
   ensureAppData();
   hydrateIcons();
   initHeaderWidgets();
+  await initializeSupabaseData();
+  updateHeaderAvatars();
+  document.dispatchEvent(new Event("app:data-ready"));
 });

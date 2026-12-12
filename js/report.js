@@ -97,7 +97,7 @@ function initReportPage() {
   }
 
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const title = document.getElementById("itemTitle").value.trim();
       const location = document.getElementById("itemLocation").value;
@@ -118,6 +118,11 @@ function initReportPage() {
       }
 
       const user = getCurrentUser();
+      if (SUPABASE_ENABLED && !user.authId) {
+        messageEl.textContent = "Sign in with your SMUCT account before posting a report.";
+        messageEl.className = "form-message error";
+        return;
+      }
       const newItem = {
         id: String(Math.floor(8850 + Math.random() * 1000)),
         title,
@@ -138,7 +143,13 @@ function initReportPage() {
         ownerId: user.id
       };
 
-      saveItems([newItem, ...getItems()]);
+      try {
+        await saveItems([newItem, ...getItems()]);
+      } catch (error) {
+        messageEl.textContent = error.message;
+        messageEl.className = "form-message error";
+        return;
+      }
 
       const stats = readStorage(STORAGE_KEYS.stats, { activePosts: 142, pendingClaims: 8, resolvedItems: 389, registeredUsers: 2450 });
       stats.activePosts += 1;
@@ -153,4 +164,4 @@ function initReportPage() {
   renderPhotoPreviews();
 }
 
-document.addEventListener("DOMContentLoaded", initReportPage);
+document.addEventListener("app:data-ready", initReportPage);

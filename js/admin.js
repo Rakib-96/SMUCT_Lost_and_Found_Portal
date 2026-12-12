@@ -18,10 +18,24 @@ function renderAdminStats() {
   document.getElementById("splitTotalLabel").textContent = `${stats.activePosts} Reported`;
 }
 
-function updateClaimDecision(claimId, decision) {
+async function updateClaimDecision(claimId, decision) {
   const adminClaims = readStorage(STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS);
   const target = adminClaims.find((c) => c.id === claimId);
   if (!target) return;
+  try {
+    await updateRemoteClaim(
+      claimId,
+      decision,
+      decision === "Approved"
+        ? "Approved by Admin. Collect at Student Affairs with SMUCT ID."
+        : "Claim rejected after ownership verification."
+    );
+  } catch (error) {
+    if (SUPABASE_ENABLED) {
+      reportSupabaseError(error, "update claim status");
+      return;
+    }
+  }
 
   const updatedAdminClaims = adminClaims.map((c) =>
     c.id === claimId ? { ...c, status: decision } : c
@@ -224,6 +238,10 @@ function switchAdminTab(tabName) {
 }
 
 function initAdminPage() {
+  if (SUPABASE_ENABLED && getCurrentUser().role !== "Admin") {
+    window.location.replace("home.html");
+    return;
+  }
   const modal = document.getElementById("adminModal");
   const modalTitle = document.getElementById("adminModalTitle");
   const modalBody = document.getElementById("adminModalBody");
@@ -244,7 +262,7 @@ function initAdminPage() {
     });
   });
 
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const approveBtn = e.target.closest("[data-approve-claim]");
     if (approveBtn) {
       updateClaimDecision(approveBtn.getAttribute("data-approve-claim"), "Approved");
@@ -319,7 +337,11 @@ function initAdminPage() {
       const updated = getItems().map((item) =>
         item.id === id ? { ...item, status: item.status === "resolved" ? "found" : "resolved" } : item
       );
-      saveItems(updated);
+      try {
+        await saveItems(updated);
+      } catch {
+        return;
+      }
       renderAdminPosts();
       showToast("Post status updated");
       return;
@@ -328,7 +350,11 @@ function initAdminPage() {
     const deletePostBtn = e.target.closest("[data-admin-delete]");
     if (deletePostBtn) {
       const id = deletePostBtn.getAttribute("data-admin-delete");
-      saveItems(getItems().filter((item) => item.id !== id));
+      try {
+        await saveItems(getItems().filter((item) => item.id !== id));
+      } catch {
+        return;
+      }
       const stats = getAdminStats();
       stats.activePosts = Math.max(0, stats.activePosts - 1);
       writeStorage(STORAGE_KEYS.stats, stats);
@@ -346,4 +372,4 @@ function initAdminPage() {
   renderAdminUsers();
 }
 
-document.addEventListener("DOMContentLoaded", initAdminPage);
+document.addEventListener("app:data-ready", initAdminPage);

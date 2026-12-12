@@ -97,4 +97,4 @@ function initExploreFeed() {
   renderExploreFeed();
 }
 
-document.addEventListener("DOMContentLoaded", initExploreFeed);
+document.addEventListener("app:data-ready", initExploreFeed);

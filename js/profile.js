@@ -1,45 +1,53 @@
 /* Profile, My Posts, and My Claims interactions */
 
+function renderProfileIdentity(user) {
+  document.getElementById("profileAvatar").src = getUserAvatar(user);
+  document.getElementById("profileName").textContent = user.name;
+  document.getElementById("profileDept").textContent = user.department;
+  document.getElementById("profileId").textContent = `ID: ${user.id}`;
+  document.getElementById("profileEmail").textContent = user.email;
+  document.getElementById("profileRole").textContent = user.role || "Student";
+}
+
+function renderProfileActivity(user) {
+  const items = getItems();
+  const claims = readStorage(STORAGE_KEYS.claims, INITIAL_CLAIMS);
+  const savedIds = getSavedIds();
+  const myPosts = items.filter((item) =>
+    item.ownerId === user.id || (!SUPABASE_ENABLED && item.ownerId === "202451635")
+  );
+  const lostCount = myPosts.filter((item) => item.status === "lost").length;
+  const foundCount = myPosts.filter((item) => item.status === "found").length;
+  const resolvedCount = myPosts.filter((item) => item.status === "resolved").length;
+
+  document.getElementById("statLostPosts").textContent = SUPABASE_ENABLED ? lostCount : lostCount || 4;
+  document.getElementById("statFoundPosts").textContent = SUPABASE_ENABLED ? foundCount : foundCount || 2;
+  document.getElementById("statResolvedPosts").textContent = SUPABASE_ENABLED ? resolvedCount : resolvedCount || 3;
+
+  const activePostsBadge = document.getElementById("myPostsBadge");
+  if (activePostsBadge) {
+    activePostsBadge.textContent = `${myPosts.filter((item) => item.status !== "resolved").length} Active`;
+  }
+
+  const pendingClaimsBadge = document.getElementById("myClaimsBadge");
+  if (pendingClaimsBadge) {
+    const userClaims = SUPABASE_ENABLED
+      ? claims.filter((claim) => claim.claimantId === user.id)
+      : claims;
+    pendingClaimsBadge.textContent = `${userClaims.filter((claim) => claim.status === "Pending").length} Pending`;
+  }
+
+  const savedBadge = document.getElementById("savedCountBadge");
+  if (savedBadge) savedBadge.textContent = `${savedIds.length} Saved`;
+}
+
 function initProfilePage() {
   const profileNameEl = document.getElementById("profileName");
   if (!profileNameEl) return;
 
   const user = getCurrentUser();
-  const items = getItems();
-  const claims = readStorage(STORAGE_KEYS.claims, INITIAL_CLAIMS);
-  const savedIds = getSavedIds();
-
-  document.getElementById("profileAvatar").src = user.avatar || "assets/images/avatar-sarah.jpg";
-  profileNameEl.textContent = user.name;
-  document.getElementById("profileDept").textContent = user.department;
-  document.getElementById("profileId").textContent = `ID: ${user.id}`;
-  document.getElementById("profileEmail").textContent = user.email;
-  document.getElementById("profileRole").textContent = user.role || "Student";
-
-  const myPosts = items.filter((item) => item.ownerId === user.id || item.ownerId === "202451635");
-  const lostCount = myPosts.filter((i) => i.status === "lost").length;
-  const foundCount = myPosts.filter((i) => i.status === "found").length;
-  const resolvedCount = myPosts.filter((i) => i.status === "resolved").length;
-
-  document.getElementById("statLostPosts").textContent = lostCount || 4;
-  document.getElementById("statFoundPosts").textContent = foundCount || 2;
-  document.getElementById("statResolvedPosts").textContent = resolvedCount || 3;
-
-  const activePostsBadge = document.getElementById("myPostsBadge");
-  if (activePostsBadge) {
-    activePostsBadge.textContent = `${myPosts.filter((i) => i.status !== "resolved").length} Active`;
-  }
-
-  const pendingClaimsBadge = document.getElementById("myClaimsBadge");
-  if (pendingClaimsBadge) {
-    const pendingCount = claims.filter((c) => c.status === "Pending").length;
-    pendingClaimsBadge.textContent = `${pendingCount} Pending`;
-  }
-
-  const savedBadge = document.getElementById("savedCountBadge");
-  if (savedBadge) {
-    savedBadge.textContent = `${savedIds.length} Saved`;
-  }
+  renderProfileIdentity(user);
+  renderProfileActivity(user);
 
   const modal = document.getElementById("profileModal");
   const modalTitle = document.getElementById("profileModalTitle");
@@ -170,13 +178,21 @@ function initProfilePage() {
         </form>
       `
       );
-      document.getElementById("editProfileForm").addEventListener("submit", (e) => {
+      document.getElementById("editProfileForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const updatedUser = {
           ...user,
           name: document.getElementById("editUserName").value.trim() || user.name,
           department: document.getElementById("editUserDept").value.trim() || user.department
         };
+        try {
+          await updateRemoteProfile(updatedUser);
+        } catch (error) {
+          if (SUPABASE_ENABLED) {
+            reportSupabaseError(error, "update your profile");
+            return;
+          }
+        }
         writeStorage(STORAGE_KEYS.user, updatedUser);
         modal.classList.add("hidden");
         initProfilePage();
@@ -187,7 +203,20 @@ function initProfilePage() {
 
   const signOutBtn = document.getElementById("signOutBtn");
   if (signOutBtn) {
-    signOutBtn.addEventListener("click", () => {
+    signOutBtn.addEventListener("click", async () => {
+      if (SUPABASE_ENABLED) {
+        let error;
+        try {
+          ({ error } = await supabaseClient.auth.signOut());
+        } catch (requestError) {
+          reportSupabaseError(requestError, "sign out");
+          return;
+        }
+        if (error) {
+          reportSupabaseError(error, "sign out");
+          return;
+        }
+      }
       localStorage.removeItem(STORAGE_KEYS.user);
       window.location.href = "index.html";
     });
@@ -270,12 +299,16 @@ function initMyPostsPage() {
     closeEditBtn.addEventListener("click", () => editModal.classList.add("hidden"));
   }
 
-  listEl.addEventListener("click", (e) => {
+  listEl.addEventListener("click", async (e) => {
     const deleteBtn = e.target.closest("[data-delete-post]");
     if (deleteBtn) {
       const id = deleteBtn.getAttribute("data-delete-post");
       const updated = getItems().filter((item) => item.id !== id);
-      saveItems(updated);
+      try {
+        await saveItems(updated);
+      } catch {
+        return;
+      }
       renderMyPosts();
       showToast("Post removed");
       return;
@@ -288,7 +321,11 @@ function initMyPostsPage() {
         if (item.id !== id) return item;
         return { ...item, status: item.status === "resolved" ? "lost" : "resolved" };
       });
-      saveItems(updated);
+      try {
+        await saveItems(updated);
+      } catch {
+        return;
+      }
       renderMyPosts();
       showToast("Post status updated");
       return;
@@ -309,7 +346,7 @@ function initMyPostsPage() {
   });
 
   if (editForm) {
-    editForm.addEventListener("submit", (e) => {
+    editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("editPostId").value;
       const updated = getItems().map((item) => {
@@ -322,7 +359,11 @@ function initMyPostsPage() {
           description: document.getElementById("editPostDesc").value.trim() || item.description
         };
       });
-      saveItems(updated);
+      try {
+        await saveItems(updated);
+      } catch {
+        return;
+      }
       editModal.classList.add("hidden");
       renderMyPosts();
       showToast("Post changes saved");
@@ -404,6 +445,22 @@ function initMyClaimsPage() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const cachedUser = SUPABASE_ENABLED ? readStorage(STORAGE_KEYS.user, null) : null;
+  if (cachedUser?.authId && document.getElementById("profileName")) {
+    renderProfileIdentity(cachedUser);
+    renderProfileActivity(cachedUser);
+  }
+});
+
+document.addEventListener("app:user-ready", () => {
+  const user = readStorage(STORAGE_KEYS.user, null);
+  if (user && document.getElementById("profileName")) {
+    renderProfileIdentity(user);
+    renderProfileActivity(user);
+  }
+});
+
+document.addEventListener("app:data-ready", () => {
   initProfilePage();
   initMyPostsPage();
   initMyClaimsPage();
