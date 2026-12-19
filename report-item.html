@@ -32,7 +32,7 @@
       <section class="report-card">
         <div class="section-row-head">
           <span class="section-label flex-between"><span data-icon="camera" data-icon-size="svg-icon-sm"></span> Photos</span>
-          <span class="section-sub">1 photo required</span>
+          <span class="section-sub">Photos </span>
         </div>
 
         <div class="photo-strip">
@@ -40,13 +40,12 @@
             <span data-icon="camera"></span>
             <span>Add Photo</span>
           </label>
-          <input type="file" id="photoUploadInput" accept="image/*" multiple class="hidden">
+          <input type="file" id="photoUploadInput" accept="image/*" class="hidden">
           <div id="photoPreviewList" class="photo-strip"></div>
         </div>
 
         <div class="sample-photo-row">
-          <span class="callout-sub">Upload multiple images or attach a quick sample</span>
-          <button type="button" id="addSamplePhotoBtn" class="btn btn-outline btn-sm">+ Sample Photo</button>
+          <span class="callout-sub">Add a photo to help identify the item</span>
         </div>
       </section>
 
@@ -56,21 +55,21 @@
           <span class="input-icon" data-icon="edit" data-icon-size="svg-icon-sm"></span>
         </div>
         <div class="input-box">
-          <input type="text" id="itemTitle" class="form-input" placeholder="e.g. Matte Navy Hydro Flask" value="Matte Navy Hydro Flask" required>
+          <input type="text" id="itemTitle" class="form-input" placeholder="e.g. Matte Navy Hydro Flask" required>
         </div>
       </section>
 
       <section class="report-card">
         <div class="section-row-head">
           <span class="section-label">Category</span>
-          <span id="selectedCatLabel" class="section-sub">Accessories</span>
+          <span id="selectedCatLabel" class="section-sub">Select a category</span>
         </div>
         <div class="category-chips">
           <button type="button" class="cat-chip" data-cat-chip="Electronics">Electronics</button>
           <button type="button" class="cat-chip" data-cat-chip="Cards &amp; IDs">ID &amp; Cards</button>
           <button type="button" class="cat-chip" data-cat-chip="Keys">Keys</button>
           <button type="button" class="cat-chip" data-cat-chip="Bags">Bags</button>
-          <button type="button" class="cat-chip active" data-cat-chip="Accessories">Accessories</button>
+          <button type="button" class="cat-chip" data-cat-chip="Accessories">Accessories</button>
           <button type="button" class="cat-chip" data-cat-chip="Books &amp; Notes">Books &amp; Notes</button>
           <button type="button" class="cat-chip" data-cat-chip="Clothing">Clothing</button>
         </div>
@@ -83,11 +82,12 @@
         <div class="input-box">
           <span class="input-icon" data-icon="pin"></span>
           <select id="itemLocation" class="form-select" required>
-            <option value="Central Library">Central Library</option>
-            <option value="Library 9th Floor">Library 9th Floor</option>
+            <option value="" selected disabled>Select a location</option>
+            <option value="Open Space">Open Space</option>
+            <option value="Library 8th Floor">Library 8th Floor</option>
             <option value="Faculty Hall">Faculty Hall</option>
-            <option value="Building A - Room 204">Building A - Room 204</option>
-            <option value="Building B - Hall">Building B - Hall</option>
+            <option value="Building A">Building A</option>
+            <option value="Building B - Hall">Building B</option>
             <option value="Cafeteria Lounge">Cafeteria Lounge</option>
             <option value="Auditorium">Auditorium</option>
             <option value="Sports Field">Sports Field</option>
@@ -102,7 +102,7 @@
             <label for="itemDateTime" class="section-label flex-between"><span data-icon="calendar" data-icon-size="svg-icon-sm"></span> Date &amp; Time</label>
           </div>
           <div class="input-box">
-            <input type="text" id="itemDateTime" class="form-input" value="Today, 2:15 PM" required>
+            <input type="text" id="itemDateTime" class="form-input" placeholder="When did you lose or find it?" required>
           </div>
         </section>
 
@@ -124,7 +124,7 @@
           <label for="itemDetails" class="section-label">Distinctive details or markings</label>
         </div>
         <div class="input-box">
-          <textarea id="itemDetails" class="form-textarea" placeholder="Describe stickers, scratches, serial numbers, or contents..." required>Small sticker of SMUCT Robotics club on the cap. A subtle dent on the bottom stainless rim.</textarea>
+          <textarea id="itemDetails" class="form-textarea" placeholder="Describe stickers, scratches, serial numbers, or contents..." required></textarea>
         </div>
       </section>
 

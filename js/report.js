@@ -1,18 +1,9 @@
 // Report Lost or Found Item logic
 
 let reportType = "lost";
-let selectedCategory = "Accessories";
-let uploadedPhotos = ["assets/images/navy-flask.jpg"];
-
-const CATEGORY_IMAGE_MAP = {
-  Electronics: "assets/images/airpods-pro.jpg",
-  "Cards & IDs": "assets/images/student-id.jpg",
-  Keys: "assets/images/campus-keys.jpg",
-  Bags: "assets/images/leather-backpack.jpg",
-  Accessories: "assets/images/navy-flask.jpg",
-  "Books & Notes": "assets/images/calculator.jpg",
-  Clothing: "assets/images/leather-backpack.jpg"
-};
+let selectedCategory = "";
+let uploadedPhoto = null;
+let photoPreviewUrl = "";
 
 function mapLocationGroup(loc) {
   if (loc.includes("Library")) return "Library";
@@ -25,15 +16,26 @@ function renderPhotoPreviews() {
   const container = document.getElementById("photoPreviewList");
   if (!container) return;
 
-  container.innerHTML = uploadedPhotos
-    .map((src, index) => `
-      <div class="photo-preview-item">
-        <img src="${src}" alt="Preview ${index + 1}">
-        ${index === 0 ? '<span class="main-photo-tag">Main</span>' : ""}
-        <button type="button" class="remove-photo-btn" data-remove-photo="${index}" aria-label="Remove photo">&times;</button>
-      </div>
-    `)
-    .join("");
+  if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+  photoPreviewUrl = uploadedPhoto ? URL.createObjectURL(uploadedPhoto) : "";
+  container.innerHTML = uploadedPhoto
+    ? `<div class="photo-preview-item">
+        <img src="${photoPreviewUrl}" alt="Photo preview">
+        <button type="button" class="remove-photo-btn" data-remove-photo aria-label="Remove photo">&times;</button>
+      </div>`
+    : "";
+}
+
+function readPhotoAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("Could not read the selected photo."));
+    };
+    reader.onerror = () => reject(reader.error || new Error("Could not read the selected photo."));
+    reader.readAsDataURL(file);
+  });
 }
 
 function initReportPage() {
@@ -41,7 +43,6 @@ function initReportPage() {
   const submitBtn = document.getElementById("submitReportBtn");
   const photoInput = document.getElementById("photoUploadInput");
   const photoList = document.getElementById("photoPreviewList");
-  const addSampleBtn = document.getElementById("addSamplePhotoBtn");
   const catButtons = document.querySelectorAll("[data-cat-chip]");
   const selectedCatLabel = document.getElementById("selectedCatLabel");
   const form = document.getElementById("reportForm");
@@ -67,31 +68,24 @@ function initReportPage() {
 
   if (photoInput) {
     photoInput.addEventListener("change", () => {
-      Array.from(photoInput.files || []).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          uploadedPhotos.push(ev.target.result);
-          renderPhotoPreviews();
-        };
-        reader.readAsDataURL(file);
-      });
+      const file = photoInput.files && photoInput.files[0];
+      if (file && !file.type.startsWith("image/")) {
+        messageEl.textContent = "Please choose an image file.";
+        messageEl.className = "form-message error";
+        photoInput.value = "";
+        return;
+      }
+      uploadedPhoto = file || null;
       photoInput.value = "";
-    });
-  }
-
-  if (addSampleBtn) {
-    addSampleBtn.addEventListener("click", () => {
-      uploadedPhotos.push(CATEGORY_IMAGE_MAP[selectedCategory] || "assets/images/navy-flask.jpg");
       renderPhotoPreviews();
-      showToast("Sample photo attached");
     });
   }
 
   if (photoList) {
     photoList.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-remove-photo]");
-      if (!btn) return;
-      uploadedPhotos.splice(Number(btn.getAttribute("data-remove-photo")), 1);
+      if (!e.target.closest("[data-remove-photo]")) return;
+      uploadedPhoto = null;
+      if (photoInput) photoInput.value = "";
       renderPhotoPreviews();
     });
   }
@@ -105,13 +99,7 @@ function initReportPage() {
       const verification = document.getElementById("itemVerification").value;
       const details = document.getElementById("itemDetails").value.trim();
 
-      if (uploadedPhotos.length === 0) {
-        messageEl.textContent = "Please add at least 1 photo of the item.";
-        messageEl.className = "form-message error";
-        return;
-      }
-
-      if (!title || !location || !dateTime || !details) {
+      if (!title || !selectedCategory || !location || !dateTime || !details) {
         messageEl.textContent = "Please complete all required item fields.";
         messageEl.className = "form-message error";
         return;
@@ -124,7 +112,7 @@ function initReportPage() {
         return;
       }
       const newItem = {
-        id: String(Math.floor(8850 + Math.random() * 1000)),
+        id: crypto.randomUUID(),
         title,
         subtitle: details.slice(0, 56),
         status: reportType,
@@ -135,7 +123,7 @@ function initReportPage() {
         dateText: dateTime,
         timeBucket: "24h",
         createdAt: Date.now(),
-        image: uploadedPhotos[0],
+        image: null,
         description: details,
         loggedBy: `${user.name} (${user.role})`,
         heldAt: reportType === "found" ? "Student Affairs" : "Owner Contact Pending",
@@ -143,9 +131,29 @@ function initReportPage() {
         ownerId: user.id
       };
 
+      let uploadedPhotoPath = "";
       try {
+        if (uploadedPhoto) {
+          if (SUPABASE_ENABLED) {
+            const uploaded = await uploadItemPhoto(uploadedPhoto, newItem.id);
+            newItem.image = uploaded.url;
+            uploadedPhotoPath = uploaded.path;
+          } else {
+            newItem.image = await readPhotoAsDataUrl(uploadedPhoto);
+          }
+        }
         await saveItems([newItem, ...getItems()]);
       } catch (error) {
+        if (uploadedPhotoPath) {
+          try {
+            await removeUploadedItemPhoto(uploadedPhotoPath);
+          } catch (cleanupError) {
+            console.error("Could not remove the uploaded photo after the report failed:", cleanupError);
+            messageEl.textContent = `${error.message} The uploaded photo could not be removed; contact support if it remains visible.`;
+            messageEl.className = "form-message error";
+            return;
+          }
+        }
         messageEl.textContent = error.message;
         messageEl.className = "form-message error";
         return;

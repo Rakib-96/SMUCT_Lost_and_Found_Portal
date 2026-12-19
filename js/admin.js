@@ -86,7 +86,7 @@ function renderClaimApprovals() {
       (claim) => `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${claim.itemImage}" alt="${escapeHtml(claim.itemTitle)}" class="claim-thumb">
+        ${itemImageHTML(claim.itemImage, claim.itemTitle, "claim-thumb")}
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(claim.itemTitle)}</h3>
@@ -148,7 +148,7 @@ function renderAdminPosts() {
       (item) => `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${item.image}" alt="${escapeHtml(item.title)}" class="claim-thumb">
+        ${itemImageHTML(item.image, item.title, "claim-thumb")}
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(item.title)}</h3>
@@ -180,7 +180,7 @@ function renderAdminAllClaims() {
       (c) => `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${c.itemImage}" alt="${escapeHtml(c.itemTitle)}" class="claim-thumb">
+        ${itemImageHTML(c.itemImage, c.itemTitle, "claim-thumb")}
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(c.itemTitle)}</h3>

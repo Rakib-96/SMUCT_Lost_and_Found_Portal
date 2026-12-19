@@ -18,8 +18,12 @@ function renderItemDetails() {
   const savedIds = getSavedIds();
   const isSaved = savedIds.includes(activeItem.id);
 
-  document.getElementById("detailImage").src = activeItem.image;
-  document.getElementById("detailImage").alt = activeItem.title;
+  const detailImage = document.getElementById("detailImage");
+  if (activeItem.image) detailImage.src = activeItem.image;
+  else {
+    detailImage.removeAttribute("src");
+    detailImage.alt = "";
+  }
 
   const statusBadge = document.getElementById("detailStatusBadge");
   statusBadge.className = `badge ${activeItem.status === "found" ? "badge-found" : activeItem.status === "resolved" ? "badge-resolved" : "badge-lost"}`;

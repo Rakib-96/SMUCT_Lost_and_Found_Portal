@@ -59,7 +59,7 @@ function itemFromRow(row) {
     dateText: row.date_text,
     timeBucket: row.time_bucket,
     createdAt: new Date(row.created_at).getTime(),
-    image: row.image,
+    image: row.image || "",
     description: row.description,
     loggedBy: row.logged_by,
     heldAt: row.held_at,
@@ -83,7 +83,7 @@ function itemToRow(item, authId) {
     location_group: item.locationGroup || "",
     date_text: item.dateText || "",
     time_bucket: item.timeBucket || "24h",
-    image: item.image,
+    image: item.image || null,
     description: item.description,
     logged_by: item.loggedBy || "",
     held_at: item.heldAt || "",
@@ -93,12 +93,44 @@ function itemToRow(item, authId) {
 
 async function loadRemoteItems() {
   if (!supabaseClient) return null;
-  const { data, error } = await supabaseClient
-    .from("items")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const pageSize = 1000;
+  const items = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabaseClient
+      .from("items")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    items.push(...data.map(itemFromRow));
+    if (data.length < pageSize) return items;
+  }
+}
+
+async function uploadItemPhoto(file, itemId) {
+  if (!supabaseClient) throw new Error("Photo uploads require a Supabase connection.");
+  if (!file.type.startsWith("image/")) throw new Error("Please choose an image file.");
+
+  const { data: { user }, error: authError } = await supabaseClient.auth.getUser();
+  if (authError) throw authError;
+  if (!user) throw new Error("Sign in before uploading a photo.");
+
+  const extension = file.type.split("/")[1].toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${user.id}/${itemId}/${crypto.randomUUID()}${extension ? `.${extension}` : ""}`;
+  const { error } = await supabaseClient.storage
+    .from("item-photos")
+    .upload(path, file, { contentType: file.type, upsert: false });
   if (error) throw error;
-  return data.map(itemFromRow);
+
+  const { data } = supabaseClient.storage.from("item-photos").getPublicUrl(path);
+  return { path, url: data.publicUrl };
+}
+
+async function removeUploadedItemPhoto(path) {
+  if (!supabaseClient || !path) return;
+  const { error } = await supabaseClient.storage.from("item-photos").remove([path]);
+  if (error) throw error;
 }
 
 async function saveRemoteItemChanges(previousItems, nextItems) {
@@ -181,7 +213,7 @@ async function createRemoteClaim(claim, item, user, evidenceImage) {
     item_id: claim.itemId,
     user_id: authUser.id,
     item_title: claim.itemTitle,
-    item_image: claim.itemImage,
+    item_image: claim.itemImage || null,
     claimant_name: user.name,
     claimant_id: user.id,
     department: user.department,
@@ -221,25 +253,37 @@ async function updateRemoteProfile(profile) {
 async function initializeSupabaseData() {
   if (!supabaseClient) {
     if (SUPABASE_CONFIGURED) {
+      writeStorage(STORAGE_KEYS.items, []);
       reportSupabaseError(new Error("Supabase JS SDK did not load."), "connect to Supabase");
     }
     return;
   }
-  try {
-    localStorage.removeItem(STORAGE_KEYS.user);
-    const profile = await getAuthenticatedProfile();
-    if (profile) writeStorage(STORAGE_KEYS.user, profile);
-    else localStorage.removeItem(STORAGE_KEYS.user);
 
-    const [items, claims] = await Promise.all([loadRemoteItems(), loadRemoteClaims()]);
-    writeStorage(STORAGE_KEYS.items, items);
-    if (profile) {
+  localStorage.removeItem(STORAGE_KEYS.user);
+  writeStorage(STORAGE_KEYS.claims, []);
+  writeStorage(STORAGE_KEYS.adminClaims, []);
+
+  const isHomePage = Boolean(document.getElementById("feedGrid"));
+  const itemLoad = loadRemoteItems()
+    .then((items) => writeStorage(STORAGE_KEYS.items, items))
+    .catch((error) => {
+      writeStorage(STORAGE_KEYS.items, []);
+      reportSupabaseError(error, "load item reports");
+    });
+  const profileLoad = (async () => {
+    try {
+      const profile = await getAuthenticatedProfile();
+      if (!profile) return;
+      writeStorage(STORAGE_KEYS.user, profile);
+      if (isHomePage) return;
+
+      const claims = await loadRemoteClaims();
       writeStorage(STORAGE_KEYS.claims, claims.filter((claim) => claim.claimantId === profile.id));
-    } else {
-      writeStorage(STORAGE_KEYS.claims, []);
+      writeStorage(STORAGE_KEYS.adminClaims, claims);
+    } catch (error) {
+      reportSupabaseError(error, "load your profile and claims");
     }
-    writeStorage(STORAGE_KEYS.adminClaims, claims);
-  } catch (error) {
-    reportSupabaseError(error, "load your data");
-  }
+  })();
+
+  await Promise.all([itemLoad, profileLoad]);
 }

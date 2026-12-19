@@ -87,7 +87,7 @@ function writeStorage(key, value) {
 
 function ensureAppData() {
   const defaults = [
-    [STORAGE_KEYS.items, INITIAL_ITEMS],
+    [STORAGE_KEYS.items, SUPABASE_CONFIGURED ? [] : INITIAL_ITEMS],
     [STORAGE_KEYS.claims, INITIAL_CLAIMS],
     [STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS],
     [STORAGE_KEYS.flagged, INITIAL_FLAGGED],
@@ -106,7 +106,7 @@ function getCurrentUser() {
 
 function getItems() {
   ensureAppData();
-  return readStorage(STORAGE_KEYS.items, INITIAL_ITEMS);
+  return readStorage(STORAGE_KEYS.items, SUPABASE_CONFIGURED ? [] : INITIAL_ITEMS);
 }
 
 async function saveItems(items) {
@@ -174,7 +174,7 @@ function createItemCardHTML(item, savedIds) {
   return `
     <article class="item-card" data-id="${item.id}">
       <a href="item-details.html?id=${encodeURIComponent(item.id)}" class="item-card-media">
-        <img src="${item.image}" alt="${escapeHtml(item.title)}">
+        ${itemImageHTML(item.image, item.title, "")}
         <div class="item-card-badges">
           <span class="badge ${statusClass}">
             <span class="status-dot ${dotClass}"></span>
@@ -200,6 +200,14 @@ function createItemCardHTML(item, savedIds) {
       </div>
     </article>
   `;
+}
+
+function itemImageHTML(image, alt, className) {
+  if (image) {
+    return `<img src="${escapeHtml(image)}" alt="${escapeHtml(alt)}" class="${className}" loading="lazy" decoding="async">`;
+  }
+  const classes = [className, "no-photo"].filter(Boolean).join(" ");
+  return `<div class="${classes}" role="img" aria-label="No photo uploaded">${iconSvg("camera")}</div>`;
 }
 
 function getUserAvatar(user) {

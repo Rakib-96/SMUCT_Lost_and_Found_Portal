@@ -46,6 +46,13 @@ function renderExploreFeed() {
 
   if (filtered.length === 0) {
     grid.innerHTML = "";
+    if (allItems.length === 0) {
+      emptyState.querySelector("h3").textContent = "No reports yet";
+      emptyState.querySelector("p").textContent = "New lost and found reports will appear here.";
+    } else {
+      emptyState.querySelector("h3").textContent = "No matching items";
+      emptyState.querySelector("p").textContent = "Try clearing your search or checking advanced campus filters.";
+    }
     emptyState.classList.remove("hidden");
     return;
   }

@@ -85,7 +85,7 @@ function initProfilePage() {
             (item) => `
           <div class="manage-card">
             <div class="manage-card-top">
-              <img src="${item.image}" alt="${escapeHtml(item.title)}" class="manage-thumb">
+              ${itemImageHTML(item.image, item.title, "manage-thumb")}
               <div class="manage-info">
                 <h4 class="manage-title">${escapeHtml(item.title)}</h4>
                 <div class="manage-meta">${escapeHtml(item.location)} &bull; ${escapeHtml(item.dateText)}</div>
@@ -254,7 +254,7 @@ function renderMyPosts() {
       return `
       <article class="manage-card">
         <div class="manage-card-top">
-          <img src="${item.image}" alt="${escapeHtml(item.title)}" class="manage-thumb">
+          ${itemImageHTML(item.image, item.title, "manage-thumb")}
           <div class="manage-info">
             <div class="manage-title-row">
               <h3 class="manage-title">${escapeHtml(item.title)}</h3>
@@ -405,7 +405,7 @@ function renderMyClaims() {
       return `
       <article class="manage-card">
         <div class="manage-card-top">
-          <img src="${claim.itemImage}" alt="${escapeHtml(claim.itemTitle)}" class="manage-thumb">
+          ${itemImageHTML(claim.itemImage, claim.itemTitle, "manage-thumb")}
           <div class="manage-info">
             <div class="manage-title-row">
               <h3 class="manage-title">${escapeHtml(claim.itemTitle)}</h3>
