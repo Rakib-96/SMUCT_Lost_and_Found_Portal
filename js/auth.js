@@ -41,12 +41,6 @@ function initLoginForm() {
     showAuthMsg(msgEl, "Student demo credentials filled. Click Log In.", "success");
   });
 
-  document.getElementById("demoAdminBtn")?.addEventListener("click", () => {
-    idInput.value = "admin@smuct.ac.bd";
-    pwInput.value = "admin2026";
-    showAuthMsg(msgEl, "Admin demo credentials filled. Click Log In.", "success");
-  });
-
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const idVal = idInput.value.trim();
@@ -62,6 +56,8 @@ function initLoginForm() {
         showAuthMsg(msgEl, "Use your SMUCT email address to sign in.", "error");
         return;
       }
+      const submitBtn = form.querySelector('[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       let error;
       try {
         ({ error } = await supabaseClient.auth.signInWithPassword({
@@ -69,10 +65,12 @@ function initLoginForm() {
           password: pwVal
         }));
       } catch (requestError) {
+        if (submitBtn) submitBtn.disabled = false;
         showAuthMsg(msgEl, requestError.message, "error");
         return;
       }
       if (error) {
+        if (submitBtn) submitBtn.disabled = false;
         showAuthMsg(msgEl, error.message, "error");
         return;
       }
@@ -81,34 +79,113 @@ function initLoginForm() {
         writeStorage(STORAGE_KEYS.user, profile);
         showAuthMsg(msgEl, "Signed in! Opening your campus feed...", "success");
         setTimeout(() => {
-          window.location.href = profile.role === "Admin" ? "admin-dashboard.html" : "home.html";
+          window.location.href = "home.html";
         }, 400);
       } catch (profileError) {
         await supabaseClient.auth.signOut();
+        localStorage.removeItem(STORAGE_KEYS.user);
+        if (submitBtn) submitBtn.disabled = false;
         showAuthMsg(msgEl, profileError.message, "error");
       }
       return;
     }
 
-    if (idVal.toLowerCase().includes("admin")) {
-      writeStorage(STORAGE_KEYS.user, {
-        id: "ADM-001",
-        name: "Campus Admin",
-        email: "admin@smuct.ac.bd",
-        department: "Student Affairs",
-        role: "Admin",
-        avatar: "assets/images/avatar-admin.jpg"
-      });
-      showAuthMsg(msgEl, "Admin signed in. Opening Admin Console...", "success");
-      setTimeout(() => { window.location.href = "admin-dashboard.html"; }, 400);
+    const users = readStorage(STORAGE_KEYS.usersList, []);
+    const matched = users.find((u) => u.email.toLowerCase() === idVal.toLowerCase() || u.id === idVal);
+    const safeUser = matched
+      ? { ...matched, role: matched.role === "Staff" ? "Staff" : "Student" }
+      : { ...DEFAULT_USER, email: idVal.includes("@") ? idVal : DEFAULT_USER.email, role: "Student" };
+    writeStorage(STORAGE_KEYS.user, safeUser);
+    showAuthMsg(msgEl, "Signed in! Opening Explore Feed...", "success");
+    setTimeout(() => { window.location.href = "home.html"; }, 400);
+  });
+}
+
+function initAdminLoginForm() {
+  const form = document.getElementById("adminLoginForm");
+  if (!form) return;
+
+  const emailInput = document.getElementById("adminEmail");
+  const pwInput = document.getElementById("adminPassword");
+  const msgEl = document.getElementById("adminLoginMessage");
+  const submitBtn = document.getElementById("adminLoginSubmit") || form.querySelector('[type="submit"]');
+
+  const params = new URLSearchParams(window.location.search);
+  const reason = params.get("reason");
+  if (reason === "auth") {
+    showAuthMsg(msgEl, "Please sign in with an Administrator account to access the Admin Dashboard.", "error");
+  } else if (reason === "denied") {
+    showAuthMsg(msgEl, "Access denied. Only verified Administrator accounts can access the Admin Dashboard.", "error");
+  }
+
+  if (SUPABASE_CONFIGURED && !SUPABASE_ENABLED) {
+    showAuthMsg(msgEl, "Supabase could not load. Check your connection and reload.", "error");
+    if (submitBtn) submitBtn.disabled = true;
+    return;
+  }
+
+  if (!SUPABASE_ENABLED) {
+    showAuthMsg(msgEl, "Admin login requires Supabase authentication to verify your database role. No offline admin bypass is enabled.", "error");
+    if (submitBtn) submitBtn.disabled = true;
+    return;
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    const password = pwInput.value;
+
+    if (!email || !email.includes("@") || password.length < 6) {
+      showAuthMsg(msgEl, "Enter a valid administrator email address and password (min 6 characters).", "error");
       return;
     }
 
-    const users = readStorage(STORAGE_KEYS.usersList, []);
-    const matched = users.find((u) => u.email.toLowerCase() === idVal.toLowerCase() || u.id === idVal);
-    writeStorage(STORAGE_KEYS.user, matched || { ...DEFAULT_USER, email: idVal.includes("@") ? idVal : DEFAULT_USER.email });
-    showAuthMsg(msgEl, "Signed in! Opening Explore Feed...", "success");
-    setTimeout(() => { window.location.href = "home.html"; }, 400);
+    if (submitBtn) submitBtn.disabled = true;
+    showAuthMsg(msgEl, "Verifying credentials and administrator role...", "success");
+
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
+      if (error) {
+        if (submitBtn) submitBtn.disabled = false;
+        showAuthMsg(msgEl, error.message, "error");
+        return;
+      }
+
+      const profile = await verifyAdminRole();
+      if (!profile) {
+        await supabaseClient.auth.signOut();
+        localStorage.removeItem(STORAGE_KEYS.user);
+        if (submitBtn) submitBtn.disabled = false;
+        showAuthMsg(msgEl, "Could not verify your account profile in the database.", "error");
+        return;
+      }
+
+      if (profile.role !== "Admin") {
+        await supabaseClient.auth.signOut();
+        localStorage.removeItem(STORAGE_KEYS.user);
+        if (submitBtn) submitBtn.disabled = false;
+        showAuthMsg(
+          msgEl,
+          `Access denied. Your account role is "${profile.role}". Only verified Admin accounts can enter the Admin Dashboard.`,
+          "error"
+        );
+        return;
+      }
+
+      writeStorage(STORAGE_KEYS.user, profile);
+      showAuthMsg(msgEl, "Administrator role verified. Opening Admin Dashboard...", "success");
+      setTimeout(() => {
+        window.location.replace("admin-dashboard.html");
+      }, 400);
+    } catch (requestError) {
+      await supabaseClient.auth.signOut().catch(() => {});
+      localStorage.removeItem(STORAGE_KEYS.user);
+      if (submitBtn) submitBtn.disabled = false;
+      showAuthMsg(msgEl, requestError.message || "Authentication failed. Please try again.", "error");
+    }
   });
 }
 
@@ -275,6 +352,7 @@ function initForgotPasswordForm() {
 document.addEventListener("DOMContentLoaded", () => {
   setupPasswordToggles();
   initLoginForm();
+  initAdminLoginForm();
   initSignupForm();
   initForgotPasswordForm();
 });

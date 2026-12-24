@@ -45,8 +45,7 @@
         </div>
 
         <div class="sample-photo-row">
-          <span class="callout-sub">Upload multiple images or attach a quick sample</span>
-          <button type="button" id="addSamplePhotoBtn" class="btn btn-outline btn-sm">+ Sample Photo</button>
+          <span class="callout-sub">Upload JPG, PNG, WebP, or GIF (max 5 MB per photo)</span>
         </div>
       </section>
 
@@ -56,7 +55,7 @@
           <span class="input-icon" data-icon="edit" data-icon-size="svg-icon-sm"></span>
         </div>
         <div class="input-box">
-          <input type="text" id="itemTitle" class="form-input" placeholder="e.g. Matte Navy Hydro Flask" value="Matte Navy Hydro Flask" required>
+          <input type="text" id="itemTitle" class="form-input" placeholder="e.g. Black Leather Wallet, Student ID Card" required>
         </div>
       </section>
 
@@ -83,6 +82,7 @@
         <div class="input-box">
           <span class="input-icon" data-icon="pin"></span>
           <select id="itemLocation" class="form-select" required>
+            <option value="">Select campus location</option>
             <option value="Central Library">Central Library</option>
             <option value="Library 9th Floor">Library 9th Floor</option>
             <option value="Faculty Hall">Faculty Hall</option>
@@ -102,7 +102,7 @@
             <label for="itemDateTime" class="section-label flex-between"><span data-icon="calendar" data-icon-size="svg-icon-sm"></span> Date &amp; Time</label>
           </div>
           <div class="input-box">
-            <input type="text" id="itemDateTime" class="form-input" value="Today, 2:15 PM" required>
+            <input type="text" id="itemDateTime" class="form-input" placeholder="e.g. Today, 2:15 PM" required>
           </div>
         </section>
 
@@ -124,7 +124,7 @@
           <label for="itemDetails" class="section-label">Distinctive details or markings</label>
         </div>
         <div class="input-box">
-          <textarea id="itemDetails" class="form-textarea" placeholder="Describe stickers, scratches, serial numbers, or contents..." required>Small sticker of SMUCT Robotics club on the cap. A subtle dent on the bottom stainless rim.</textarea>
+          <textarea id="itemDetails" class="form-textarea" placeholder="Describe color, brand, stickers, scratches, serial numbers, or contents..." required></textarea>
         </div>
       </section>
 

@@ -21,26 +21,46 @@
           <span class="notif-dot"></span>
         </button>
         <div id="notifPanel" class="notif-panel hidden" aria-live="polite"></div>
-        <img src="assets/icons/smuct-logo.png" alt="SMUCT Badge" class="brand-logo">
+        <button type="button" id="adminSignOutBtn" class="btn btn-outline btn-sm admin-signout-btn">
+          <span data-icon="logOut" data-icon-size="svg-icon-sm"></span>
+          <span class="hide-xs">Sign Out</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="app-container">
+  <section id="adminAuthGate" class="app-container" aria-live="polite">
+    <div class="card admin-auth-gate">
+      <div class="stat-icon indigo" data-icon="shield"></div>
+      <h2 class="card-title">Verifying Administrator Access</h2>
+      <p id="adminAuthGateMsg" class="flagged-meta">Checking your Supabase session and database role...</p>
+    </div>
+  </section>
+
+  <main id="adminMain" class="app-container hidden">
     <section class="card console-card">
       <div class="console-top">
-        <div class="console-brand">
-          <img src="assets/icons/smuct-logo.png" alt="Admin Console Logo" class="brand-logo">
-          <span>Admin Console &bull;</span>
+        <div class="console-brand-wrap">
+          <div class="console-brand">
+            <img src="assets/icons/smuct-logo.png" alt="Admin Console Logo" class="brand-logo">
+            <span>Admin Console</span>
+          </div>
+          <div id="adminIdentityLabel" class="console-subtitle">Checking account...</div>
         </div>
-        <span class="admin-badge flex-between"><span data-icon="check" data-icon-size="svg-icon-sm"></span> Admin</span>
+        <div class="console-badges">
+          <span id="dataSourceBadge" class="source-badge">Loading</span>
+          <span class="admin-badge flex-between"><span data-icon="check" data-icon-size="svg-icon-sm"></span> Admin</span>
+        </div>
       </div>
 
-      <div class="admin-tabs" role="tablist" aria-label="Admin sections">
-        <button type="button" class="admin-tab active" data-admin-tab="dashboard">Dashboard</button>
-        <button type="button" class="admin-tab" data-admin-tab="posts">Posts</button>
-        <button type="button" class="admin-tab" data-admin-tab="claims">Claims</button>
-        <button type="button" class="admin-tab" data-admin-tab="users">Users</button>
+      <div class="console-tabs-row">
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab active" data-admin-tab="dashboard" role="tab" aria-selected="true">Dashboard</button>
+          <button type="button" class="admin-tab" data-admin-tab="posts" role="tab" aria-selected="false">Posts</button>
+          <button type="button" class="admin-tab" data-admin-tab="claims" role="tab" aria-selected="false">Claims</button>
+          <button type="button" class="admin-tab" data-admin-tab="users" role="tab" aria-selected="false">Users</button>
+        </div>
+        <button type="button" id="adminRefreshBtn" class="btn btn-outline btn-sm">Refresh</button>
       </div>
     </section>
 
@@ -48,22 +68,22 @@
       <div class="stats-grid">
         <article class="stat-card">
           <div class="stat-icon blue" data-icon="file"></div>
-          <div id="adminActivePosts" class="stat-value">142</div>
+          <div id="adminActivePosts" class="stat-value">&mdash;</div>
           <div class="stat-name">Active Posts</div>
         </article>
         <article class="stat-card">
           <div class="stat-icon rose" data-icon="lock"></div>
-          <div id="adminPendingClaims" class="stat-value">8</div>
+          <div id="adminPendingClaims" class="stat-value">&mdash;</div>
           <div class="stat-name">Pending Claims</div>
         </article>
         <article class="stat-card">
           <div class="stat-icon emerald" data-icon="check"></div>
-          <div id="adminResolvedItems" class="stat-value">389</div>
+          <div id="adminResolvedItems" class="stat-value">&mdash;</div>
           <div class="stat-name">Resolved Items</div>
         </article>
         <article class="stat-card">
           <div class="stat-icon indigo" data-icon="users"></div>
-          <div id="adminUsersCount" class="stat-value">2,450</div>
+          <div id="adminUsersCount" class="stat-value">&mdash;</div>
           <div class="stat-name">Registered Users</div>
         </article>
       </div>
@@ -71,49 +91,51 @@
       <section class="card split-card">
         <div class="split-header">
           <h2 class="card-title">Category Split</h2>
-          <span id="splitTotalLabel" class="split-total">142 Reported</span>
+          <span id="splitTotalLabel" class="split-total">0 Reported</span>
         </div>
-        <div class="split-bar" aria-label="Category distribution">
-          <div class="seg-electronics"></div>
-          <div class="seg-cards"></div>
-          <div class="seg-keys"></div>
-          <div class="seg-bags"></div>
-        </div>
-        <div class="split-legend">
-          <div class="legend-item">
-            <span class="legend-left"><span class="legend-swatch swatch-electronics"></span> Electronics</span>
-            <strong>45%</strong>
-          </div>
-          <div class="legend-item">
-            <span class="legend-left"><span class="legend-swatch swatch-cards"></span> Cards &amp; IDs</span>
-            <strong>25%</strong>
-          </div>
-          <div class="legend-item">
-            <span class="legend-left"><span class="legend-swatch swatch-keys"></span> Keys</span>
-            <strong>15%</strong>
-          </div>
-          <div class="legend-item">
-            <span class="legend-left"><span class="legend-swatch swatch-bags"></span> Bags</span>
-            <strong>15%</strong>
-          </div>
-        </div>
+        <div id="splitBar" class="split-bar" aria-label="Category distribution"></div>
+        <div id="splitLegend" class="split-legend"></div>
       </section>
 
       <div class="admin-section-head">
+        <h2 class="admin-section-title">Post Approvals</h2>
+        <span id="pendingPostsBadge" class="section-count">0 Pending</span>
+      </div>
+      <div id="postApprovalsList"></div>
+
+      <div class="admin-section-head">
         <h2 class="admin-section-title">Claim Approvals</h2>
+        <span id="pendingClaimsBadge" class="section-count">0 Pending</span>
       </div>
       <div id="claimApprovalsList"></div>
 
       <div class="admin-section-head">
-        <h2 class="admin-section-title">Flagged Moderation</h2>
-        <span id="flaggedCountLabel" class="flag-count">2 New</span>
+        <h2 class="admin-section-title">Moderation Information</h2>
+        <span id="flaggedCountLabel" class="flag-count">0 Active</span>
       </div>
+      <div id="moderationSourceNote" class="moderation-note hidden"></div>
       <div id="flaggedList"></div>
     </section>
 
     <section data-admin-panel="posts" class="hidden">
       <div class="admin-section-head">
         <h2 class="admin-section-title">All Campus Posts</h2>
+        <span id="adminPostsCount" class="section-count">0 Posts</span>
+      </div>
+      <div class="admin-toolbar">
+        <div class="input-box admin-search-box">
+          <span class="input-icon" data-icon="search" data-icon-size="svg-icon-sm"></span>
+          <input type="search" id="adminPostsSearch" class="form-input" placeholder="Search by title, ref ID, location, or category...">
+        </div>
+        <select id="adminPostsFilter" class="admin-select" aria-label="Filter posts">
+          <option value="all">All Posts</option>
+          <option value="approval:Pending">Pending Approval</option>
+          <option value="approval:Approved">Approved</option>
+          <option value="approval:Rejected">Rejected</option>
+          <option value="status:lost">Lost</option>
+          <option value="status:found">Found</option>
+          <option value="status:resolved">Resolved</option>
+        </select>
       </div>
       <div id="adminPostsList"></div>
     </section>
@@ -121,6 +143,19 @@
     <section data-admin-panel="claims" class="hidden">
       <div class="admin-section-head">
         <h2 class="admin-section-title">Ownership Claims Queue</h2>
+        <span id="adminClaimsCount" class="section-count">0 Claims</span>
+      </div>
+      <div class="admin-toolbar">
+        <div class="input-box admin-search-box">
+          <span class="input-icon" data-icon="search" data-icon-size="svg-icon-sm"></span>
+          <input type="search" id="adminClaimsSearch" class="form-input" placeholder="Search by item, claimant, ID, or proof note...">
+        </div>
+        <select id="adminClaimsFilter" class="admin-select" aria-label="Filter claims by status">
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
       </div>
       <div id="adminAllClaimsList"></div>
     </section>
@@ -128,6 +163,19 @@
     <section data-admin-panel="users" class="hidden">
       <div class="admin-section-head">
         <h2 class="admin-section-title">Registered Campus Users</h2>
+        <span id="adminUsersCountLabel" class="section-count">0 Users</span>
+      </div>
+      <div class="admin-toolbar">
+        <div class="input-box admin-search-box">
+          <span class="input-icon" data-icon="search" data-icon-size="svg-icon-sm"></span>
+          <input type="search" id="adminUsersSearch" class="form-input" placeholder="Search by name, student ID, email, or department...">
+        </div>
+        <select id="adminUsersRoleFilter" class="admin-select" aria-label="Filter users by role">
+          <option value="all">All Roles</option>
+          <option value="Student">Student</option>
+          <option value="Staff">Staff</option>
+          <option value="Admin">Admin</option>
+        </select>
       </div>
       <div id="adminUsersList"></div>
     </section>

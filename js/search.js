@@ -16,7 +16,7 @@ function matchesDateWindow(item, windowKey) {
 }
 
 function applySearchFilters() {
-  const allItems = getItems();
+  const allItems = getItems().filter((item) => (item.approvalStatus || "Approved") === "Approved");
   const savedIds = getSavedIds();
   const grid = document.getElementById("searchResultsGrid");
   const countEl = document.getElementById("resultsCount");

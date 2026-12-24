@@ -28,6 +28,63 @@
   border-radius: var(--radius-pill);
 }
 
+.console-brand-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.console-subtitle {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.console-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.console-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.source-badge {
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.source-badge.live {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.source-badge.demo {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.admin-signout-btn {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+.admin-auth-gate {
+  max-width: 460px;
+  margin: 40px auto;
+  text-align: center;
+  padding: 32px 24px;
+}
+
 .admin-tabs {
   display: flex;
   align-items: center;
@@ -142,23 +199,27 @@
 }
 
 .seg-electronics {
-  width: 45%;
   background: #06b6d4;
 }
 
 .seg-cards {
-  width: 25%;
   background: #2dd4bf;
 }
 
 .seg-keys {
-  width: 15%;
   background: #4ade80;
 }
 
 .seg-bags {
-  width: 15%;
   background: #60a5fa;
+}
+
+.seg-other {
+  background: #a78bfa;
+}
+
+.swatch-other {
+  background: #a78bfa;
 }
 
 .split-legend {
@@ -326,10 +387,183 @@
 
 .review-evidence-img {
   width: 100%;
-  max-height: 180px;
+  max-height: 200px;
   object-fit: cover;
   border-radius: var(--radius-md);
   margin: 10px 0;
+}
+
+.section-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.moderation-note {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  color: #0369a1;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.admin-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.admin-search-box {
+  flex: 1;
+  padding: 9px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+}
+
+.admin-select {
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 10px 14px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.admin-select:focus {
+  border-color: var(--sky);
+}
+
+.claim-btn-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.user-row {
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.user-row:hover {
+  border-color: #cbd5e1;
+  box-shadow: var(--shadow-md);
+}
+
+.user-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.badge-role-admin {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.badge-role-staff {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-role-student {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.detail-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 12px;
+  font-size: 0.88rem;
+}
+
+.detail-list p {
+  margin: 0;
+}
+
+.detail-media-img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-bottom: 12px;
+}
+
+.admin-note-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 10px 0 6px;
+}
+
+.admin-note-input {
+  width: 100%;
+  min-height: 68px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px;
+  font-size: 0.86rem;
+  resize: vertical;
+  background: #f8fafc;
+}
+
+.admin-note-input:focus {
+  outline: none;
+  border-color: var(--sky);
+  background: #ffffff;
+}
+
+.resolve-check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin: 10px 0 14px;
+}
+
+.resolve-check-row input {
+  accent-color: #06b6d4;
+}
+
+.modal-note-muted {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 8px 0 12px;
+}
+
+@media (max-width: 520px) {
+  .hide-xs {
+    display: none;
+  }
+
+  .claim-btn-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .flagged-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (min-width: 640px) {
+  .admin-toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .admin-select {
+    min-width: 165px;
+  }
 }
 
 @media (min-width: 768px) {

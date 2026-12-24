@@ -13,7 +13,7 @@ function renderExploreFeed() {
 
   if (!grid) return;
 
-  const allItems = getItems();
+  const allItems = getItems().filter((item) => (item.approvalStatus || "Approved") === "Approved");
   const savedIds = getSavedIds();
 
   const lostCount = allItems.filter((item) => item.status === "lost").length;

@@ -215,3 +215,38 @@
   color: #10b981;
   font-weight: 700;
 }
+
+/* Admin Login Subtle Styling */
+.auth-body-admin {
+  background: radial-gradient(circle at 50% 10%, rgba(67, 56, 202, 0.10), rgba(2, 132, 199, 0.08) 40%, var(--bg-page) 72%);
+}
+
+.admin-kicker {
+  color: #4338ca;
+  background: #e0e7ff;
+}
+
+.admin-sso-banner {
+  background: #f8faff;
+  border-color: #c7d2fe;
+}
+
+.admin-sso-icon {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.admin-sso-check {
+  background: #4338ca;
+}
+
+.login-switch-row {
+  margin-top: 8px;
+  font-size: 0.84rem;
+}
+
+.admin-note-caption {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}

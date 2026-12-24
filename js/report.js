@@ -2,17 +2,7 @@
 
 let reportType = "lost";
 let selectedCategory = "Accessories";
-let uploadedPhotos = ["assets/images/navy-flask.jpg"];
-
-const CATEGORY_IMAGE_MAP = {
-  Electronics: "assets/images/airpods-pro.jpg",
-  "Cards & IDs": "assets/images/student-id.jpg",
-  Keys: "assets/images/campus-keys.jpg",
-  Bags: "assets/images/leather-backpack.jpg",
-  Accessories: "assets/images/navy-flask.jpg",
-  "Books & Notes": "assets/images/calculator.jpg",
-  Clothing: "assets/images/leather-backpack.jpg"
-};
+let uploadedPhotos = [];
 
 function mapLocationGroup(loc) {
   if (loc.includes("Library")) return "Library";
@@ -26,9 +16,9 @@ function renderPhotoPreviews() {
   if (!container) return;
 
   container.innerHTML = uploadedPhotos
-    .map((src, index) => `
+    .map((photo, index) => `
       <div class="photo-preview-item">
-        <img src="${src}" alt="Preview ${index + 1}">
+        <img src="${escapeHtml(photo.previewUrl)}" alt="Preview ${index + 1}">
         ${index === 0 ? '<span class="main-photo-tag">Main</span>' : ""}
         <button type="button" class="remove-photo-btn" data-remove-photo="${index}" aria-label="Remove photo">&times;</button>
       </div>
@@ -36,16 +26,35 @@ function renderPhotoPreviews() {
     .join("");
 }
 
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => resolve(ev.target.result);
+    reader.onerror = () => reject(new Error("Could not read selected image."));
+    reader.readAsDataURL(file);
+  });
+}
+
 function initReportPage() {
   const toggleBtns = document.querySelectorAll("[data-report-type]");
   const submitBtn = document.getElementById("submitReportBtn");
   const photoInput = document.getElementById("photoUploadInput");
   const photoList = document.getElementById("photoPreviewList");
-  const addSampleBtn = document.getElementById("addSamplePhotoBtn");
   const catButtons = document.querySelectorAll("[data-cat-chip]");
   const selectedCatLabel = document.getElementById("selectedCatLabel");
   const form = document.getElementById("reportForm");
   const messageEl = document.getElementById("reportMessage");
+  const dateTimeInput = document.getElementById("itemDateTime");
+
+  if (dateTimeInput && !dateTimeInput.value) {
+    const now = new Date();
+    dateTimeInput.value = now.toLocaleString("en-US", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    });
+  }
 
   toggleBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -67,23 +76,26 @@ function initReportPage() {
 
   if (photoInput) {
     photoInput.addEventListener("change", () => {
-      Array.from(photoInput.files || []).forEach((file) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          uploadedPhotos.push(ev.target.result);
-          renderPhotoPreviews();
-        };
-        reader.readAsDataURL(file);
-      });
-      photoInput.value = "";
-    });
-  }
-
-  if (addSampleBtn) {
-    addSampleBtn.addEventListener("click", () => {
-      uploadedPhotos.push(CATEGORY_IMAGE_MAP[selectedCategory] || "assets/images/navy-flask.jpg");
+      const files = Array.from(photoInput.files || []);
+      for (const file of files) {
+        if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+          messageEl.textContent = "Please upload a JPG, PNG, WebP, or GIF image.";
+          messageEl.className = "form-message error";
+          continue;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+          messageEl.textContent = "Each image must be 5 MB or smaller.";
+          messageEl.className = "form-message error";
+          continue;
+        }
+        const previewUrl = URL.createObjectURL(file);
+        uploadedPhotos.push({ file, previewUrl });
+        if (messageEl && messageEl.classList.contains("error")) {
+          messageEl.className = "form-message hidden";
+        }
+      }
       renderPhotoPreviews();
-      showToast("Sample photo attached");
+      photoInput.value = "";
     });
   }
 
@@ -91,7 +103,11 @@ function initReportPage() {
     photoList.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-remove-photo]");
       if (!btn) return;
-      uploadedPhotos.splice(Number(btn.getAttribute("data-remove-photo")), 1);
+      const idx = Number(btn.getAttribute("data-remove-photo"));
+      const removed = uploadedPhotos.splice(idx, 1)[0];
+      if (removed?.previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(removed.previewUrl);
+      }
       renderPhotoPreviews();
     });
   }
@@ -123,41 +139,57 @@ function initReportPage() {
         messageEl.className = "form-message error";
         return;
       }
-      const newItem = {
-        id: String(Math.floor(8850 + Math.random() * 1000)),
-        title,
-        subtitle: details.slice(0, 56),
-        status: reportType,
-        category: selectedCategory,
-        tag: selectedCategory.split(" ")[0],
-        location,
-        locationGroup: mapLocationGroup(location),
-        dateText: dateTime,
-        timeBucket: "24h",
-        createdAt: Date.now(),
-        image: uploadedPhotos[0],
-        description: details,
-        loggedBy: `${user.name} (${user.role})`,
-        heldAt: reportType === "found" ? "Student Affairs" : "Owner Contact Pending",
-        verificationLevel: verification === "instant" ? "Level 2" : "Level 1",
-        ownerId: user.id
-      };
+
+      const defaultBtnLabel = reportType === "found" ? "Post Found Report" : "Post Lost Report";
+      submitBtn.disabled = true;
+      submitBtn.textContent = SUPABASE_ENABLED ? "Uploading photo..." : "Submitting...";
 
       try {
-        await saveItems([newItem, ...getItems()]);
+        const imageUrl = SUPABASE_ENABLED
+          ? await uploadItemImage(uploadedPhotos[0].file, user.authId)
+          : await fileToDataUrl(uploadedPhotos[0].file);
+
+        submitBtn.textContent = "Submitting report...";
+
+        const newItem = {
+          id: String(Math.floor(8850 + Math.random() * 1000)),
+          title,
+          subtitle: details.slice(0, 56),
+          status: reportType,
+          category: selectedCategory,
+          tag: selectedCategory.split(" ")[0],
+          location,
+          locationGroup: mapLocationGroup(location),
+          dateText: dateTime,
+          timeBucket: "24h",
+          createdAt: Date.now(),
+          image: imageUrl,
+          description: details,
+          loggedBy: `${user.name} (${user.role})`,
+          heldAt: reportType === "found" ? "Student Affairs" : "Owner Contact Pending",
+          verificationLevel: verification === "instant" ? "Level 2" : "Level 1",
+          approvalStatus: "Pending",
+          approvalNote: "",
+          ownerId: user.id,
+          authOwnerId: user.authId || ""
+        };
+
+        if (SUPABASE_ENABLED) {
+          const created = await createRemoteItem(newItem);
+          setAppItems([created, ...getItems()]);
+        } else {
+          await saveItems([newItem, ...getItems()]);
+        }
+
+        messageEl.textContent = "Report submitted! Waiting for admin approval before appearing in the public feed. Opening My Posts...";
+        messageEl.className = "form-message success";
+        setTimeout(() => { window.location.href = "my-posts.html"; }, 900);
       } catch (error) {
-        messageEl.textContent = error.message;
+        messageEl.textContent = error.message || "Could not submit your report. Please try again.";
         messageEl.className = "form-message error";
-        return;
+        submitBtn.disabled = false;
+        submitBtn.textContent = defaultBtnLabel;
       }
-
-      const stats = readStorage(STORAGE_KEYS.stats, { activePosts: 142, pendingClaims: 8, resolvedItems: 389, registeredUsers: 2450 });
-      stats.activePosts += 1;
-      writeStorage(STORAGE_KEYS.stats, stats);
-
-      messageEl.textContent = "Report posted successfully! Opening My Posts...";
-      messageEl.className = "form-message success";
-      setTimeout(() => { window.location.href = "my-posts.html"; }, 600);
     });
   }
 

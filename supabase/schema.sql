@@ -28,6 +28,9 @@ create table if not exists public.items (
   logged_by text not null default '',
   held_at text not null default '',
   verification_level text not null default 'Level 1',
+  approval_status text not null default 'Pending'
+    check (approval_status in ('Pending', 'Approved', 'Rejected')),
+  approval_note text not null default '',
   created_at timestamptz not null default now()
 );
 
@@ -76,13 +79,22 @@ revoke update on public.profiles from authenticated;
 grant update (full_name, department, avatar) on public.profiles to authenticated;
 
 create policy "Items are public to read"
-  on public.items for select to anon, authenticated using (true);
+  on public.items for select to anon, authenticated
+  using (
+    approval_status = 'Approved'
+    or user_id = (select auth.uid())
+    or public.is_admin()
+  );
 create policy "Owners can create items"
   on public.items for insert to authenticated
   with check (
     user_id = (select auth.uid())
     and owner_id = (
       select student_id from public.profiles where id = (select auth.uid())
+    )
+    and (
+      public.is_admin()
+      or (approval_status = 'Pending' and approval_note = '')
     )
   );
 create policy "Owners and admins can update items"
@@ -92,6 +104,28 @@ create policy "Owners and admins can update items"
 create policy "Owners and admins can delete items"
   on public.items for delete to authenticated
   using (user_id = (select auth.uid()) or public.is_admin());
+
+create or replace function public.protect_item_approval_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin() then
+    if new.approval_status is distinct from old.approval_status
+       or new.approval_note is distinct from old.approval_note then
+      raise exception 'Only administrators can approve or reject posts.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_protect_item_approval_fields on public.items;
+create trigger trg_protect_item_approval_fields
+  before update on public.items
+  for each row execute procedure public.protect_item_approval_fields();
 
 create policy "Claimants and admins can read claims"
   on public.claims for select to authenticated

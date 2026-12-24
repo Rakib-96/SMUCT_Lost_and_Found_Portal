@@ -18,8 +18,13 @@ function renderItemDetails() {
   const savedIds = getSavedIds();
   const isSaved = savedIds.includes(activeItem.id);
 
-  document.getElementById("detailImage").src = activeItem.image;
-  document.getElementById("detailImage").alt = activeItem.title;
+  const detailImg = document.getElementById("detailImage");
+  detailImg.onerror = () => {
+    detailImg.onerror = null;
+    detailImg.src = "assets/images/navy-flask.jpg";
+  };
+  detailImg.src = safeImageSrc(activeItem.image, "assets/images/navy-flask.jpg");
+  detailImg.alt = activeItem.title;
 
   const statusBadge = document.getElementById("detailStatusBadge");
   statusBadge.className = `badge ${activeItem.status === "found" ? "badge-found" : activeItem.status === "resolved" ? "badge-resolved" : "badge-lost"}`;
@@ -95,9 +100,26 @@ function initDetailsPage() {
   }
 
   if (form) {
+    const approvalStatus = activeItem?.approvalStatus || "Approved";
+    if (approvalStatus !== "Approved") {
+      const submitBtn = form.querySelector('[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      if (messageEl) {
+        messageEl.textContent =
+          approvalStatus === "Pending"
+            ? "This post is waiting for admin approval. Ownership claims will be enabled once it is approved."
+            : "This post was rejected by an administrator and cannot accept claims.";
+        messageEl.className = "form-message error";
+      }
+    }
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!activeItem) return;
+      if ((activeItem.approvalStatus || "Approved") !== "Approved") {
+        messageEl.textContent = "Claims can only be submitted on approved posts.";
+        messageEl.className = "form-message error";
+        return;
+      }
 
       const description = document.getElementById("ownershipDesc").value.trim();
       if (description.length < 10) {

@@ -77,15 +77,69 @@ function readStorage(key, fallback) {
   }
 }
 
+let appItemsCache = null;
+let appClaimsCache = null;
+let appAdminClaimsCache = null;
+
+function setAppItems(items) {
+  appItemsCache = Array.isArray(items) ? items : [];
+  writeStorage(STORAGE_KEYS.items, appItemsCache);
+}
+
+function setAppClaims(claims) {
+  appClaimsCache = Array.isArray(claims) ? claims : [];
+  writeStorage(STORAGE_KEYS.claims, appClaimsCache);
+}
+
+function setAppAdminClaims(claims) {
+  appAdminClaimsCache = Array.isArray(claims) ? claims : [];
+  writeStorage(STORAGE_KEYS.adminClaims, appAdminClaimsCache);
+}
+
+function safeImageSrc(src, fallback = "assets/images/navy-flask.jpg") {
+  if (!src || typeof src !== "string") return fallback;
+  const trimmed = src.trim();
+  if (
+    trimmed.startsWith("assets/") ||
+    trimmed.startsWith("https://") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("data:image/") ||
+    trimmed.startsWith("blob:")
+  ) {
+    return trimmed;
+  }
+  return fallback;
+}
+
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Ignore storage errors in private browsing
+    return true;
+  } catch (error) {
+    // Avoid keeping stale cached items/claims when base64 payloads exceed localStorage quota.
+    if (key === STORAGE_KEYS.items || key === STORAGE_KEYS.claims || key === STORAGE_KEYS.adminClaims) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+    }
+    return false;
   }
 }
 
 function ensureAppData() {
+  if (typeof SUPABASE_ENABLED !== "undefined" && SUPABASE_ENABLED) {
+    const supabaseDefaults = [
+      [STORAGE_KEYS.savedIds, []],
+      [STORAGE_KEYS.stats, { activePosts: 0, pendingClaims: 0, resolvedItems: 0, registeredUsers: 0 }],
+      [STORAGE_KEYS.prefs, { matchAlerts: true, claimUpdates: true, emailDigest: false }]
+    ];
+    supabaseDefaults.forEach(([key, val]) => {
+      if (!readStorage(key, null)) writeStorage(key, val);
+    });
+    return;
+  }
   const defaults = [
     [STORAGE_KEYS.items, INITIAL_ITEMS],
     [STORAGE_KEYS.claims, INITIAL_CLAIMS],
@@ -105,12 +159,34 @@ function getCurrentUser() {
 }
 
 function getItems() {
+  if (appItemsCache !== null) return appItemsCache;
+  if (typeof SUPABASE_ENABLED !== "undefined" && SUPABASE_ENABLED) {
+    return readStorage(STORAGE_KEYS.items, []);
+  }
   ensureAppData();
   return readStorage(STORAGE_KEYS.items, INITIAL_ITEMS);
 }
 
+function getClaims() {
+  if (appClaimsCache !== null) return appClaimsCache;
+  if (typeof SUPABASE_ENABLED !== "undefined" && SUPABASE_ENABLED) {
+    return readStorage(STORAGE_KEYS.claims, []);
+  }
+  ensureAppData();
+  return readStorage(STORAGE_KEYS.claims, INITIAL_CLAIMS);
+}
+
+function getAdminClaims() {
+  if (appAdminClaimsCache !== null) return appAdminClaimsCache;
+  if (typeof SUPABASE_ENABLED !== "undefined" && SUPABASE_ENABLED) {
+    return readStorage(STORAGE_KEYS.adminClaims, []);
+  }
+  ensureAppData();
+  return readStorage(STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS);
+}
+
 async function saveItems(items) {
-  const previousItems = readStorage(STORAGE_KEYS.items, []);
+  const previousItems = getItems();
   const user = getCurrentUser();
   const nextItems = SUPABASE_ENABLED
     ? items.map((item) =>
@@ -119,12 +195,12 @@ async function saveItems(items) {
           : item
       )
     : items;
-  writeStorage(STORAGE_KEYS.items, nextItems);
+  setAppItems(nextItems);
   if (SUPABASE_ENABLED) {
     try {
       await saveRemoteItemChanges(previousItems, nextItems);
     } catch (error) {
-      writeStorage(STORAGE_KEYS.items, previousItems);
+      setAppItems(previousItems);
       reportSupabaseError(error, "save item changes");
       throw error;
     }
@@ -170,15 +246,16 @@ function createItemCardHTML(item, savedIds) {
   const isSaved = savedIds.includes(item.id);
   const statusClass = item.status === "resolved" ? "badge-resolved" : item.status === "found" ? "badge-found" : "badge-lost";
   const dotClass = item.status === "found" ? "dot-found" : "dot-lost";
+  const imgSrc = safeImageSrc(item.image, "assets/images/navy-flask.jpg");
 
   return `
-    <article class="item-card" data-id="${item.id}">
+    <article class="item-card" data-id="${escapeHtml(item.id)}">
       <a href="item-details.html?id=${encodeURIComponent(item.id)}" class="item-card-media">
-        <img src="${item.image}" alt="${escapeHtml(item.title)}">
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
         <div class="item-card-badges">
           <span class="badge ${statusClass}">
             <span class="status-dot ${dotClass}"></span>
-            ${item.status.toUpperCase()}
+            ${escapeHtml(String(item.status || "lost").toUpperCase())}
           </span>
           <span class="tag-pill">${escapeHtml(item.tag || item.category)}</span>
         </div>
@@ -193,7 +270,7 @@ function createItemCardHTML(item, savedIds) {
         </div>
         <div class="item-card-footer">
           <span>${escapeHtml(item.dateText)}</span>
-          <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" data-bookmark="${item.id}" aria-label="Bookmark item">
+          <button type="button" class="bookmark-btn ${isSaved ? "saved" : ""}" data-bookmark="${escapeHtml(item.id)}" aria-label="Bookmark item">
             ${iconSvg(isSaved ? "bookmarkFilled" : "bookmark", "svg-icon-sm")}
           </button>
         </div>

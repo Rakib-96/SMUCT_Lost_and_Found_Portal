@@ -7,11 +7,16 @@ function renderProfileIdentity(user) {
   document.getElementById("profileId").textContent = `ID: ${user.id}`;
   document.getElementById("profileEmail").textContent = user.email;
   document.getElementById("profileRole").textContent = user.role || "Student";
+
+  const adminLink = document.getElementById("adminDashboardLink");
+  if (adminLink) {
+    adminLink.classList.toggle("hidden", user.role !== "Admin");
+  }
 }
 
 function renderProfileActivity(user) {
   const items = getItems();
-  const claims = readStorage(STORAGE_KEYS.claims, INITIAL_CLAIMS);
+  const claims = getClaims();
   const savedIds = getSavedIds();
   const myPosts = items.filter((item) =>
     item.ownerId === user.id || (!SUPABASE_ENABLED && item.ownerId === "202451635")
@@ -26,7 +31,9 @@ function renderProfileActivity(user) {
 
   const activePostsBadge = document.getElementById("myPostsBadge");
   if (activePostsBadge) {
-    activePostsBadge.textContent = `${myPosts.filter((item) => item.status !== "resolved").length} Active`;
+    const activeCount = myPosts.filter((item) => item.status !== "resolved" && (item.approvalStatus || "Approved") === "Approved").length;
+    const pendingCount = myPosts.filter((item) => item.approvalStatus === "Pending").length;
+    activePostsBadge.textContent = pendingCount > 0 ? `${activeCount} Active • ${pendingCount} Pending` : `${activeCount} Active`;
   }
 
   const pendingClaimsBadge = document.getElementById("myClaimsBadge");
@@ -41,11 +48,39 @@ function renderProfileActivity(user) {
   if (savedBadge) savedBadge.textContent = `${savedIds.length} Saved`;
 }
 
+function bindProfileSignOut() {
+  const signOutBtn = document.getElementById("signOutBtn");
+  if (!signOutBtn || signOutBtn.dataset.bound === "true") return;
+  signOutBtn.dataset.bound = "true";
+  signOutBtn.addEventListener("click", async () => {
+    signOutBtn.disabled = true;
+    await performSignOut("index.html");
+  });
+}
+
 function initProfilePage() {
   const profileNameEl = document.getElementById("profileName");
   if (!profileNameEl) return;
 
-  const user = getCurrentUser();
+  bindProfileSignOut();
+
+  const storedUser = SUPABASE_ENABLED ? readStorage(STORAGE_KEYS.user, null) : getCurrentUser();
+  if (SUPABASE_ENABLED && !storedUser?.authId) {
+    document.getElementById("profileName").textContent = "Not signed in";
+    document.getElementById("profileDept").textContent = "Sign in to view your SMUCT profile";
+    document.getElementById("profileId").textContent = "ID: —";
+    document.getElementById("profileEmail").textContent = "—";
+    document.getElementById("profileRole").textContent = "Guest";
+    document.getElementById("statLostPosts").textContent = "0";
+    document.getElementById("statFoundPosts").textContent = "0";
+    document.getElementById("statResolvedPosts").textContent = "0";
+    document.getElementById("myPostsBadge").textContent = "0 Active";
+    document.getElementById("myClaimsBadge").textContent = "0 Pending";
+    document.getElementById("savedCountBadge").textContent = "0 Saved";
+    return;
+  }
+
+  const user = storedUser || getCurrentUser();
   renderProfileIdentity(user);
   renderProfileActivity(user);
 
@@ -85,7 +120,7 @@ function initProfilePage() {
             (item) => `
           <div class="manage-card">
             <div class="manage-card-top">
-              <img src="${item.image}" alt="${escapeHtml(item.title)}" class="manage-thumb">
+              <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
               <div class="manage-info">
                 <h4 class="manage-title">${escapeHtml(item.title)}</h4>
                 <div class="manage-meta">${escapeHtml(item.location)} &bull; ${escapeHtml(item.dateText)}</div>
@@ -201,26 +236,7 @@ function initProfilePage() {
     });
   }
 
-  const signOutBtn = document.getElementById("signOutBtn");
-  if (signOutBtn) {
-    signOutBtn.addEventListener("click", async () => {
-      if (SUPABASE_ENABLED) {
-        let error;
-        try {
-          ({ error } = await supabaseClient.auth.signOut());
-        } catch (requestError) {
-          reportSupabaseError(requestError, "sign out");
-          return;
-        }
-        if (error) {
-          reportSupabaseError(error, "sign out");
-          return;
-        }
-      }
-      localStorage.removeItem(STORAGE_KEYS.user);
-      window.location.href = "index.html";
-    });
-  }
+  bindProfileSignOut();
 }
 
 /* My Posts Page */
@@ -233,8 +249,17 @@ function renderMyPosts() {
 
   const user = getCurrentUser();
   const items = getItems();
-  const myPosts = items.filter((item) => item.ownerId === user.id || item.ownerId === "202451635");
-  const filtered = postsFilter === "all" ? myPosts : myPosts.filter((i) => i.status === postsFilter);
+  const myPosts = items.filter((item) =>
+    item.ownerId === user.id || (!SUPABASE_ENABLED && item.ownerId === "202451635")
+  );
+  const filtered =
+    postsFilter === "all"
+      ? myPosts
+      : postsFilter === "pending"
+      ? myPosts.filter((i) => i.approvalStatus === "Pending")
+      : postsFilter === "rejected"
+      ? myPosts.filter((i) => i.approvalStatus === "Rejected")
+      : myPosts.filter((i) => i.status === postsFilter);
 
   if (filtered.length === 0) {
     listEl.innerHTML = "";
@@ -245,16 +270,35 @@ function renderMyPosts() {
   emptyEl.classList.add("hidden");
   listEl.innerHTML = filtered
     .map((item) => {
+      const approvalStatus = item.approvalStatus || "Approved";
       const badgeClass =
         item.status === "resolved"
           ? "badge-resolved"
           : item.status === "found"
           ? "badge-found"
           : "badge-lost";
+      const approvalBadgeClass =
+        approvalStatus === "Approved"
+          ? "badge-approved"
+          : approvalStatus === "Rejected"
+          ? "badge-rejected"
+          : "badge-pending";
+      const approvalLabel =
+        approvalStatus === "Pending"
+          ? "Pending Approval"
+          : approvalStatus === "Rejected"
+          ? "Rejected"
+          : "Approved";
+      const approvalBanner =
+        approvalStatus === "Pending"
+          ? `<div class="info-banner">${iconSvg("clock", "svg-icon-sm")}<span>${escapeHtml(item.approvalNote || "Waiting for admin approval before appearing in the public feed.")}</span></div>`
+          : approvalStatus === "Rejected"
+          ? `<div class="info-banner">${iconSvg("alert", "svg-icon-sm")}<span>${escapeHtml(item.approvalNote || "This post was rejected by an administrator.")}</span></div>`
+          : "";
       return `
       <article class="manage-card">
         <div class="manage-card-top">
-          <img src="${item.image}" alt="${escapeHtml(item.title)}" class="manage-thumb">
+          <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
           <div class="manage-info">
             <div class="manage-title-row">
               <h3 class="manage-title">${escapeHtml(item.title)}</h3>
@@ -262,8 +306,10 @@ function renderMyPosts() {
             </div>
             <div class="manage-meta">${escapeHtml(item.category)} &bull; ${escapeHtml(item.location)}</div>
             <div class="manage-meta">${escapeHtml(item.dateText)} &bull; Ref #${escapeHtml(item.id)}</div>
+            <div class="manage-meta"><span class="badge ${approvalBadgeClass}">${escapeHtml(approvalLabel)}</span></div>
           </div>
         </div>
+        ${approvalBanner}
         <div class="manage-actions">
           <a href="item-details.html?id=${encodeURIComponent(item.id)}" class="btn btn-outline btn-sm">View</a>
           <button type="button" class="btn btn-secondary btn-sm" data-edit-post="${item.id}">Edit</button>
@@ -303,10 +349,15 @@ function initMyPostsPage() {
     const deleteBtn = e.target.closest("[data-delete-post]");
     if (deleteBtn) {
       const id = deleteBtn.getAttribute("data-delete-post");
-      const updated = getItems().filter((item) => item.id !== id);
       try {
-        await saveItems(updated);
-      } catch {
+        if (SUPABASE_ENABLED) {
+          await deleteRemoteItem(id);
+          setAppItems(getItems().filter((item) => String(item.id) !== String(id)));
+        } else {
+          await saveItems(getItems().filter((item) => item.id !== id));
+        }
+      } catch (error) {
+        if (SUPABASE_ENABLED) reportSupabaseError(error, "delete post");
         return;
       }
       renderMyPosts();
@@ -317,13 +368,18 @@ function initMyPostsPage() {
     const resolveBtn = e.target.closest("[data-toggle-resolve]");
     if (resolveBtn) {
       const id = resolveBtn.getAttribute("data-toggle-resolve");
-      const updated = getItems().map((item) => {
-        if (item.id !== id) return item;
-        return { ...item, status: item.status === "resolved" ? "lost" : "resolved" };
-      });
+      const currentItem = getItems().find((item) => String(item.id) === String(id));
+      if (!currentItem) return;
+      const nextStatus = currentItem.status === "resolved" ? "lost" : "resolved";
       try {
-        await saveItems(updated);
-      } catch {
+        if (SUPABASE_ENABLED) {
+          const updatedItem = await updateRemoteItemStatus(id, nextStatus);
+          setAppItems(getItems().map((item) => (String(item.id) === String(id) ? updatedItem : item)));
+        } else {
+          await saveItems(getItems().map((item) => (item.id === id ? { ...item, status: nextStatus } : item)));
+        }
+      } catch (error) {
+        if (SUPABASE_ENABLED) reportSupabaseError(error, "update post status");
         return;
       }
       renderMyPosts();
@@ -349,19 +405,23 @@ function initMyPostsPage() {
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const id = document.getElementById("editPostId").value;
-      const updated = getItems().map((item) => {
-        if (item.id !== id) return item;
-        return {
-          ...item,
-          title: document.getElementById("editPostTitle").value.trim() || item.title,
-          location: document.getElementById("editPostLocation").value.trim() || item.location,
-          status: document.getElementById("editPostStatus").value,
-          description: document.getElementById("editPostDesc").value.trim() || item.description
-        };
-      });
+      const existing = getItems().find((item) => String(item.id) === String(id));
+      if (!existing) return;
+      const updates = {
+        title: document.getElementById("editPostTitle").value.trim() || existing.title,
+        location: document.getElementById("editPostLocation").value.trim() || existing.location,
+        status: document.getElementById("editPostStatus").value,
+        description: document.getElementById("editPostDesc").value.trim() || existing.description
+      };
       try {
-        await saveItems(updated);
-      } catch {
+        if (SUPABASE_ENABLED) {
+          const updatedItem = await updateRemoteItem(id, updates);
+          setAppItems(getItems().map((item) => (String(item.id) === String(id) ? updatedItem : item)));
+        } else {
+          await saveItems(getItems().map((item) => (item.id === id ? { ...item, ...updates } : item)));
+        }
+      } catch (error) {
+        if (SUPABASE_ENABLED) reportSupabaseError(error, "save post changes");
         return;
       }
       editModal.classList.add("hidden");
@@ -381,7 +441,7 @@ function renderMyClaims() {
   const emptyEl = document.getElementById("myClaimsEmpty");
   if (!listEl) return;
 
-  const claims = readStorage(STORAGE_KEYS.claims, INITIAL_CLAIMS);
+  const claims = getClaims();
   const filtered =
     claimsFilter === "all"
       ? claims
@@ -405,7 +465,7 @@ function renderMyClaims() {
       return `
       <article class="manage-card">
         <div class="manage-card-top">
-          <img src="${claim.itemImage}" alt="${escapeHtml(claim.itemTitle)}" class="manage-thumb">
+          <img src="${escapeHtml(safeImageSrc(claim.itemImage, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(claim.itemTitle)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
           <div class="manage-info">
             <div class="manage-title-row">
               <h3 class="manage-title">${escapeHtml(claim.itemTitle)}</h3>
@@ -445,6 +505,7 @@ function initMyClaimsPage() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  bindProfileSignOut();
   const cachedUser = SUPABASE_ENABLED ? readStorage(STORAGE_KEYS.user, null) : null;
   if (cachedUser?.authId && document.getElementById("profileName")) {
     renderProfileIdentity(cachedUser);
