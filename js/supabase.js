@@ -285,6 +285,21 @@ async function loadRemoteClaims() {
   return data.map(claimFromRow);
 }
 
+async function loadRemoteClaimedItemIds() {
+  if (!supabaseClient) return [];
+  const { data: { session }, error: authError } = await supabaseClient.auth.getSession();
+  if (authError) throw authError;
+  if (!session) return [];
+
+  const { data, error } = await supabaseClient
+    .from("claims")
+    .select("item_id")
+    .eq("user_id", session.user.id)
+    .eq("status", "Approved");
+  if (error) throw error;
+  return (data || []).map((claim) => String(claim.item_id));
+}
+
 async function createRemoteClaim(claim, item, user, evidenceImage) {
   if (!supabaseClient) return;
   const { data: { user: authUser }, error: authError } = await supabaseClient.auth.getUser();
@@ -458,12 +473,15 @@ async function initializeSupabaseData() {
     return;
   }
   try {
-    const profile = await getAuthenticatedProfile();
-    if (profile) writeStorage(STORAGE_KEYS.user, profile);
-    else localStorage.removeItem(STORAGE_KEYS.user);
+    const profileTask = getAuthenticatedProfile().then((profile) => {
+      if (profile) writeStorage(STORAGE_KEYS.user, profile);
+      else localStorage.removeItem(STORAGE_KEYS.user);
+      return profile;
+    });
 
     const needsAdminData = Boolean(document.getElementById("adminMain"));
     if (needsAdminData) {
+      await profileTask;
       return;
     }
 
@@ -474,6 +492,11 @@ async function initializeSupabaseData() {
       document.getElementById("detailTitle") ||
       document.getElementById("profileName")
     );
+    const needsResolvedItemAccess = Boolean(
+      document.getElementById("feedGrid") ||
+      document.getElementById("searchResultsGrid") ||
+      document.getElementById("detailTitle")
+    );
     const needsClaims = Boolean(
       document.getElementById("myClaimsList") ||
       document.getElementById("profileName")
@@ -481,9 +504,13 @@ async function initializeSupabaseData() {
 
     const tasks = [];
     if (needsItems) tasks.push(loadRemoteItems().then((items) => { setAppItems(items || []); }));
+    if (needsResolvedItemAccess) {
+      tasks.push(loadRemoteClaimedItemIds().then(setAppClaimedItemIds));
+    }
     if (needsClaims) {
       tasks.push(
-        loadRemoteClaims().then((claims) => {
+        loadRemoteClaims().then(async (claims) => {
+          const profile = await profileTask;
           const safeClaims = claims || [];
           setAppClaims(profile ? safeClaims.filter((claim) => claim.claimantId === profile.id) : []);
           setAppAdminClaims(safeClaims);
@@ -491,9 +518,7 @@ async function initializeSupabaseData() {
       );
     }
 
-    if (tasks.length > 0) {
-      await Promise.all(tasks);
-    }
+    await Promise.all([profileTask, ...tasks]);
   } catch (error) {
     reportSupabaseError(error, "load your data");
   }

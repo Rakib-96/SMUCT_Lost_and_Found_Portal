@@ -6,14 +6,29 @@ let claimEvidenceFilename = "";
 
 function getQueryId() {
   const params = new URLSearchParams(window.location.search);
-  return params.get("id") || "8842";
+  return params.get("id");
 }
 
 function renderItemDetails() {
   const itemId = getQueryId();
   const items = getItems();
-  activeItem = items.find((i) => i.id === itemId) || items[0];
-  if (!activeItem) return;
+  activeItem = itemId
+    ? items.find((i) => i.id === itemId)
+    : items.find((i) => i.id === "8842") || items[0];
+  if (!activeItem || !canViewResolvedItem(activeItem)) {
+    activeItem = null;
+    const main = document.querySelector("main.narrow-container");
+    if (main) {
+      main.innerHTML = `
+        <section class="card">
+          <h1>Item unavailable</h1>
+          <p>This item may have been removed or is only visible to its poster, administrator, or approved claimant.</p>
+          <a href="home.html" class="btn btn-primary">Back to items</a>
+        </section>
+      `;
+    }
+    return;
+  }
 
   const savedIds = getSavedIds();
   const isSaved = savedIds.includes(activeItem.id);

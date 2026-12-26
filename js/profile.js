@@ -295,6 +295,12 @@ function renderMyPosts() {
           : approvalStatus === "Rejected"
           ? `<div class="info-banner">${iconSvg("alert", "svg-icon-sm")}<span>${escapeHtml(item.approvalNote || "This post was rejected by an administrator.")}</span></div>`
           : "";
+      const resolveAction =
+        approvalStatus === "Approved"
+          ? `<button type="button" class="btn btn-outline btn-sm" data-toggle-resolve="${item.id}">
+              ${item.status === "resolved" ? "Reopen" : "Mark Resolved"}
+            </button>`
+          : "";
       return `
       <article class="manage-card">
         <div class="manage-card-top">
@@ -313,9 +319,7 @@ function renderMyPosts() {
         <div class="manage-actions">
           <a href="item-details.html?id=${encodeURIComponent(item.id)}" class="btn btn-outline btn-sm">View</a>
           <button type="button" class="btn btn-secondary btn-sm" data-edit-post="${item.id}">Edit</button>
-          <button type="button" class="btn btn-outline btn-sm" data-toggle-resolve="${item.id}">
-            ${item.status === "resolved" ? "Reopen" : "Mark Resolved"}
-          </button>
+          ${resolveAction}
           <button type="button" class="btn btn-danger btn-sm" data-delete-post="${item.id}">Delete</button>
         </div>
       </article>
@@ -370,6 +374,10 @@ function initMyPostsPage() {
       const id = resolveBtn.getAttribute("data-toggle-resolve");
       const currentItem = getItems().find((item) => String(item.id) === String(id));
       if (!currentItem) return;
+      if ((currentItem.approvalStatus || "Approved") !== "Approved") {
+        showToast("Only approved posts can be marked resolved.");
+        return;
+      }
       const nextStatus = currentItem.status === "resolved" ? "lost" : "resolved";
       try {
         if (SUPABASE_ENABLED) {

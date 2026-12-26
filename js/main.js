@@ -80,6 +80,33 @@ function readStorage(key, fallback) {
 let appItemsCache = null;
 let appClaimsCache = null;
 let appAdminClaimsCache = null;
+let appClaimedItemIdsCache = null;
+
+function setAppClaimedItemIds(itemIds) {
+  appClaimedItemIdsCache = new Set(
+    Array.isArray(itemIds) ? itemIds.map((id) => String(id)) : []
+  );
+}
+
+function canViewResolvedItem(item) {
+  if (item.status !== "resolved") return true;
+  const user = getCurrentUser();
+  if (
+    user.role === "Admin" ||
+    (item.ownerId != null && user.id != null && String(item.ownerId) === String(user.id))
+  ) {
+    return true;
+  }
+  if (SUPABASE_ENABLED) {
+    return appClaimedItemIdsCache?.has(String(item.id)) || false;
+  }
+  return getClaims().some(
+    (claim) =>
+      claim.status === "Approved" &&
+      String(claim.claimantId) === String(user.id) &&
+      String(claim.itemId) === String(item.id)
+  );
+}
 
 function setAppItems(items) {
   appItemsCache = Array.isArray(items) ? items : [];

@@ -1,10 +1,10 @@
 /* Interactive Search and Filters page */
 
 const filterState = {
-  status: "found",
-  category: "Electronics",
-  location: "Library",
-  dateWindow: "7d",
+  status: "all",
+  category: "",
+  location: "",
+  dateWindow: "",
   keyword: ""
 };
 
@@ -16,7 +16,9 @@ function matchesDateWindow(item, windowKey) {
 }
 
 function applySearchFilters() {
-  const allItems = getItems().filter((item) => (item.approvalStatus || "Approved") === "Approved");
+  const allItems = getItems().filter(
+    (item) => (item.approvalStatus || "Approved") === "Approved" && canViewResolvedItem(item)
+  );
   const savedIds = getSavedIds();
   const grid = document.getElementById("searchResultsGrid");
   const countEl = document.getElementById("resultsCount");
@@ -97,7 +99,7 @@ function initSearchPage() {
     filterState.status = "all";
     filterState.category = "";
     filterState.location = "";
-    filterState.dateWindow = "30d";
+    filterState.dateWindow = "";
     filterState.keyword = "";
     if (keywordInput) keywordInput.value = "";
     syncChipStates();
