@@ -14,7 +14,7 @@ const adminState = {
   isBusy: false
 };
 
-function safeImageSrc(src, fallback = "assets/images/avatar-placeholder.svg") {
+function safeImageSrc(src, fallback = "assets/images/item-placeholder.svg") {
   if (!src || typeof src !== "string") return fallback;
   const trimmed = src.trim();
   if (
@@ -102,30 +102,12 @@ async function ensureAdminAuthorized() {
 
 /* ---------- Data Loading ---------- */
 
-function getDemoUsersList() {
-  const extraUsers = readStorage(STORAGE_KEYS.usersList, []);
-  return [
-    ...SAMPLE_USERS.map((u) => ({
-      id: u.id,
-      name: u.name,
-      email: u.email || `${u.id.toLowerCase()}@smuct.ac.bd`,
-      department: u.dept,
-      role: u.role,
-      status: u.status || "Demo",
-      avatar: "assets/images/avatar-placeholder.svg",
-      createdAt: null
-    })),
-    ...extraUsers.map((u) => ({
-      id: u.id,
-      name: u.name,
-      email: u.email || "",
-      department: u.department,
-      role: u.role || "Student",
-      status: "Demo",
-      avatar: u.avatar || "assets/images/avatar-placeholder.svg",
-      createdAt: null
-    }))
-  ];
+function getLocalUsersList() {
+  return readStorage(STORAGE_KEYS.usersList, []).map((user) => ({
+    ...user,
+    role: user.role || "Student",
+    avatar: user.avatar || "assets/images/avatar-placeholder.svg"
+  }));
 }
 
 async function loadAdminData() {
@@ -146,8 +128,8 @@ async function loadAdminData() {
   }
 
   adminState.items = getItems();
-  adminState.claims = readStorage(STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS);
-  adminState.users = getDemoUsersList();
+  adminState.claims = readStorage(STORAGE_KEYS.adminClaims, []);
+  adminState.users = getLocalUsersList();
 }
 
 function updateConsoleHeader() {
@@ -164,11 +146,11 @@ function updateConsoleHeader() {
     }
   } else {
     if (identityEl) {
-      identityEl.textContent = "Offline preview using local sample records";
+      identityEl.textContent = "Offline preview using local records";
     }
     if (sourceBadge) {
-      sourceBadge.textContent = "Demo Data";
-      sourceBadge.className = "source-badge demo";
+      sourceBadge.textContent = "Local Data";
+      sourceBadge.className = "source-badge local";
     }
   }
 }
@@ -197,8 +179,6 @@ function computeAdminStats() {
 
 function renderAdminStats() {
   const stats = computeAdminStats();
-  writeStorage(STORAGE_KEYS.stats, stats);
-
   document.getElementById("adminActivePosts").textContent = stats.activePosts.toLocaleString();
   document.getElementById("adminPendingClaims").textContent = stats.pendingClaims.toLocaleString();
   document.getElementById("adminResolvedItems").textContent = stats.resolvedItems.toLocaleString();
@@ -342,7 +322,7 @@ function renderClaimApprovals() {
       (claim) => `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${escapeHtml(safeImageSrc(claim.itemImage, "assets/images/airpods-pro.jpg"))}" alt="${escapeHtml(claim.itemTitle)}" class="claim-thumb">
+        <img src="${escapeHtml(safeImageSrc(claim.itemImage))}" alt="${escapeHtml(claim.itemTitle)}" class="claim-thumb">
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(claim.itemTitle)}</h3>
@@ -400,7 +380,7 @@ function renderAdminAllClaims() {
       (c) => `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${escapeHtml(safeImageSrc(c.itemImage, "assets/images/airpods-pro.jpg"))}" alt="${escapeHtml(c.itemTitle)}" class="claim-thumb">
+        <img src="${escapeHtml(safeImageSrc(c.itemImage))}" alt="${escapeHtml(c.itemTitle)}" class="claim-thumb">
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(c.itemTitle)}</h3>
@@ -490,22 +470,23 @@ function renderFlaggedList() {
   const noteEl = document.getElementById("moderationSourceNote");
   if (!container) return;
 
-  if (SUPABASE_ENABLED) {
-    const alerts = buildLiveModerationItems();
-    if (countBadge) countBadge.textContent = `${alerts.length} Active`;
-    if (noteEl) {
-      noteEl.classList.remove("hidden");
-      noteEl.textContent = "Derived live from Supabase items and claims (the database schema does not include a separate flagged-reports table).";
-    }
+  const alerts = buildLiveModerationItems();
+  if (countBadge) countBadge.textContent = `${alerts.length} Active`;
+  if (noteEl) {
+    noteEl.classList.remove("hidden");
+    noteEl.textContent = SUPABASE_ENABLED
+      ? "Generated from live items and claims; there is no separate flagged-reports table."
+      : "Generated from local items and claims stored in this browser.";
+  }
 
-    if (alerts.length === 0) {
-      container.innerHTML = `<div class="empty-state"><p>No live moderation alerts found in active posts or claims.</p></div>`;
-      return;
-    }
+  if (alerts.length === 0) {
+    container.innerHTML = `<div class="empty-state"><p>No moderation alerts from current items or claims.</p></div>`;
+    return;
+  }
 
-    container.innerHTML = alerts
-      .map(
-        (alert) => `
+  container.innerHTML = alerts
+    .map(
+      (alert) => `
       <article class="flagged-row">
         <div class="flagged-left">
           <div class="flagged-icon" aria-hidden="true">${iconSvg("alert")}</div>
@@ -517,38 +498,6 @@ function renderFlaggedList() {
         <button type="button" class="btn btn-outline btn-sm" ${alert.actionAttr}>${escapeHtml(alert.actionLabel)} &rsaquo;</button>
       </article>
     `
-      )
-      .join("");
-    return;
-  }
-
-  const flagged = readStorage(STORAGE_KEYS.flagged, INITIAL_FLAGGED);
-  const openFlags = flagged.filter((f) => !f.resolved);
-  if (countBadge) countBadge.textContent = `${openFlags.length} Demo`;
-  if (noteEl) {
-    noteEl.classList.remove("hidden");
-    noteEl.textContent = "Showing offline demo moderation flags stored in browser localStorage.";
-  }
-
-  if (openFlags.length === 0) {
-    container.innerHTML = `<div class="empty-state"><p>No demo flagged items pending moderation.</p></div>`;
-    return;
-  }
-
-  container.innerHTML = openFlags
-    .map(
-      (flag) => `
-    <article class="flagged-row">
-      <div class="flagged-left">
-        <div class="flagged-icon" aria-hidden="true">${iconSvg("alert")}</div>
-        <div>
-          <div class="flagged-title">${escapeHtml(flag.title)}</div>
-          <div class="flagged-meta">${escapeHtml(flag.meta)}</div>
-        </div>
-      </div>
-      <button type="button" class="btn btn-outline btn-sm" data-inspect-flag="${escapeHtml(flag.id)}">Inspect &rsaquo;</button>
-    </article>
-  `
     )
     .join("");
 }
@@ -615,7 +564,7 @@ function renderPostApprovals() {
       (item) => `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="claim-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
+        <img src="${escapeHtml(safeImageSrc(item.image))}" alt="${escapeHtml(item.title)}" class="claim-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/item-placeholder.svg';">
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(item.title)}</h3>
@@ -700,7 +649,7 @@ function renderAdminPosts() {
       return `
     <article class="claim-approval-card">
       <div class="claim-approval-top">
-        <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="claim-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
+        <img src="${escapeHtml(safeImageSrc(item.image))}" alt="${escapeHtml(item.title)}" class="claim-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/item-placeholder.svg';">
         <div class="claim-approval-info">
           <div class="claim-approval-head">
             <h3 class="claim-item-name">${escapeHtml(item.title)}</h3>
@@ -938,7 +887,7 @@ function openPostDetailsModal(itemId) {
   openAdminModal(
     `Post #${item.id}`,
     `
-      <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="detail-media-img">
+      <img src="${escapeHtml(safeImageSrc(item.image))}" alt="${escapeHtml(item.title)}" class="detail-media-img">
       <div class="detail-list">
         <p><strong>Title:</strong> ${escapeHtml(item.title)}</p>
         <p><strong>Type / Status:</strong> <span class="badge ${getStatusBadgeClass(item.status)}">${escapeHtml(item.status)}</span></p>
@@ -1084,7 +1033,7 @@ function bindAdminEvents() {
     try {
       await loadAdminData();
       renderAllAdminSections();
-      showToast(SUPABASE_ENABLED ? "Live database data refreshed" : "Demo data refreshed");
+      showToast(SUPABASE_ENABLED ? "Live database data refreshed" : "Local data refreshed");
     } catch (error) {
       reportSupabaseError(error, "refresh dashboard data");
     }
@@ -1170,39 +1119,6 @@ function bindAdminEvents() {
     const viewUserRow = e.target.closest("[data-view-user]");
     if (viewUserRow) {
       openUserDetailsModal(viewUserRow.getAttribute("data-view-user"));
-      return;
-    }
-
-    const inspectBtn = e.target.closest("[data-inspect-flag]");
-    if (inspectBtn && !SUPABASE_ENABLED) {
-      const flagId = inspectBtn.getAttribute("data-inspect-flag");
-      const flagged = readStorage(STORAGE_KEYS.flagged, INITIAL_FLAGGED);
-      const flag = flagged.find((f) => f.id === flagId);
-      if (!flag) return;
-
-      openAdminModal(
-        "Inspect Demo Flag",
-        `
-          <p><strong>${escapeHtml(flag.title)}</strong></p>
-          <p class="callout-sub">${escapeHtml(flag.meta)}</p>
-          <p>${escapeHtml(flag.reason)}</p>
-          <div class="claim-btn-row mt-12">
-            <button type="button" class="btn btn-outline btn-sm" id="dismissFlagBtn">Dismiss Flag</button>
-            <button type="button" class="btn btn-danger btn-sm" id="resolveFlagBtn">Remove ${escapeHtml(flag.actionTarget)}</button>
-          </div>
-        `
-      );
-
-      function closeAndResolveFlag(msg) {
-        const updated = flagged.map((f) => (f.id === flagId ? { ...f, resolved: true } : f));
-        writeStorage(STORAGE_KEYS.flagged, updated);
-        closeAdminModal();
-        renderFlaggedList();
-        showToast(msg);
-      }
-
-      document.getElementById("dismissFlagBtn")?.addEventListener("click", () => closeAndResolveFlag("Demo flag dismissed"));
-      document.getElementById("resolveFlagBtn")?.addEventListener("click", () => closeAndResolveFlag(`${flag.actionTarget} moderated (demo)`));
       return;
     }
 

@@ -19,15 +19,15 @@ function renderProfileActivity(user) {
   const claims = getClaims();
   const savedIds = getSavedIds();
   const myPosts = items.filter((item) =>
-    item.ownerId === user.id || (!SUPABASE_ENABLED && item.ownerId === "202451635")
+    item.ownerId === user.id
   );
   const lostCount = myPosts.filter((item) => item.status === "lost").length;
   const foundCount = myPosts.filter((item) => item.status === "found").length;
   const resolvedCount = myPosts.filter((item) => item.status === "resolved").length;
 
-  document.getElementById("statLostPosts").textContent = SUPABASE_ENABLED ? lostCount : lostCount || 4;
-  document.getElementById("statFoundPosts").textContent = SUPABASE_ENABLED ? foundCount : foundCount || 2;
-  document.getElementById("statResolvedPosts").textContent = SUPABASE_ENABLED ? resolvedCount : resolvedCount || 3;
+  document.getElementById("statLostPosts").textContent = lostCount;
+  document.getElementById("statFoundPosts").textContent = foundCount;
+  document.getElementById("statResolvedPosts").textContent = resolvedCount;
 
   const activePostsBadge = document.getElementById("myPostsBadge");
   if (activePostsBadge) {
@@ -38,9 +38,7 @@ function renderProfileActivity(user) {
 
   const pendingClaimsBadge = document.getElementById("myClaimsBadge");
   if (pendingClaimsBadge) {
-    const userClaims = SUPABASE_ENABLED
-      ? claims.filter((claim) => claim.claimantId === user.id)
-      : claims;
+    const userClaims = claims.filter((claim) => claim.claimantId === user.id);
     pendingClaimsBadge.textContent = `${userClaims.filter((claim) => claim.status === "Pending").length} Pending`;
   }
 
@@ -120,7 +118,7 @@ function initProfilePage() {
             (item) => `
           <div class="manage-card">
             <div class="manage-card-top">
-              <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
+              <img src="${escapeHtml(safeImageSrc(item.image))}" alt="${escapeHtml(item.title)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/item-placeholder.svg';">
               <div class="manage-info">
                 <h4 class="manage-title">${escapeHtml(item.title)}</h4>
                 <div class="manage-meta">${escapeHtml(item.location)} &bull; ${escapeHtml(item.dateText)}</div>
@@ -250,7 +248,7 @@ function renderMyPosts() {
   const user = getCurrentUser();
   const items = getItems();
   const myPosts = items.filter((item) =>
-    item.ownerId === user.id || (!SUPABASE_ENABLED && item.ownerId === "202451635")
+    item.ownerId === user.id
   );
   const filtered =
     postsFilter === "all"
@@ -304,7 +302,7 @@ function renderMyPosts() {
       return `
       <article class="manage-card">
         <div class="manage-card-top">
-          <img src="${escapeHtml(safeImageSrc(item.image, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(item.title)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
+          <img src="${escapeHtml(safeImageSrc(item.image))}" alt="${escapeHtml(item.title)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/item-placeholder.svg';">
           <div class="manage-info">
             <div class="manage-title-row">
               <h3 class="manage-title">${escapeHtml(item.title)}</h3>
@@ -449,7 +447,8 @@ function renderMyClaims() {
   const emptyEl = document.getElementById("myClaimsEmpty");
   if (!listEl) return;
 
-  const claims = getClaims();
+  const user = getCurrentUser();
+  const claims = getClaims().filter((claim) => claim.claimantId === user.id);
   const filtered =
     claimsFilter === "all"
       ? claims
@@ -473,7 +472,7 @@ function renderMyClaims() {
       return `
       <article class="manage-card">
         <div class="manage-card-top">
-          <img src="${escapeHtml(safeImageSrc(claim.itemImage, "assets/images/navy-flask.jpg"))}" alt="${escapeHtml(claim.itemTitle)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
+          <img src="${escapeHtml(safeImageSrc(claim.itemImage))}" alt="${escapeHtml(claim.itemTitle)}" class="manage-thumb" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/item-placeholder.svg';">
           <div class="manage-info">
             <div class="manage-title-row">
               <h3 class="manage-title">${escapeHtml(claim.itemTitle)}</h3>

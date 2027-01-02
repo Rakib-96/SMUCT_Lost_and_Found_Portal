@@ -132,7 +132,7 @@
   border-radius: var(--radius-pill);
 }
 
-.sample-photo-row {
+.upload-guidance {
   margin-top: 10px;
   display: flex;
   align-items: center;

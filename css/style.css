@@ -145,17 +145,6 @@ img {
   border-color: #cbd5e1;
 }
 
-.notif-dot {
-  position: absolute;
-  top: 7px;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--red);
-  border: 1.5px solid #ffffff;
-}
-
 .avatar-link {
   width: 36px;
   height: 36px;

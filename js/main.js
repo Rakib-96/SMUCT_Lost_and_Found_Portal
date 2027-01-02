@@ -123,7 +123,7 @@ function setAppAdminClaims(claims) {
   writeStorage(STORAGE_KEYS.adminClaims, appAdminClaimsCache);
 }
 
-function safeImageSrc(src, fallback = "assets/images/navy-flask.jpg") {
+function safeImageSrc(src, fallback = "assets/images/item-placeholder.svg") {
   if (!src || typeof src !== "string") return fallback;
   const trimmed = src.trim();
   if (
@@ -156,10 +156,60 @@ function writeStorage(key, value) {
 }
 
 function ensureAppData() {
-  if (typeof SUPABASE_ENABLED !== "undefined" && SUPABASE_ENABLED) {
+  if (!SUPABASE_ENABLED) {
+    const seededItemIds = new Set(["8840", "8841", "8842", "8843", "8844", "8845", "8846", "8847"]);
+    const seededClaimIds = new Set(["CLM-281", "CLM-298", "CLM-309", "CLM-311", "CLM-312"]);
+    const removeSeededRecords = (key, seededIds) => {
+      const records = readStorage(key, []);
+      if (Array.isArray(records)) {
+        writeStorage(key, records.filter((record) => !seededIds.has(String(record?.id))));
+      }
+    };
+
+    removeSeededRecords(STORAGE_KEYS.items, seededItemIds);
+    removeSeededRecords(STORAGE_KEYS.claims, seededClaimIds);
+    removeSeededRecords(STORAGE_KEYS.adminClaims, seededClaimIds);
+
+    const savedIds = readStorage(STORAGE_KEYS.savedIds, []);
+    if (Array.isArray(savedIds)) {
+      writeStorage(
+        STORAGE_KEYS.savedIds,
+        savedIds.filter((id) => !seededItemIds.has(String(id)))
+      );
+    }
+
+    const storedUser = readStorage(STORAGE_KEYS.user, null);
+    const registeredUsers = readStorage(STORAGE_KEYS.usersList, []);
+    const hasMatchingLocalAccount =
+      Array.isArray(registeredUsers) &&
+      registeredUsers.some(
+        (user) =>
+          String(user.id) === String(storedUser?.id) &&
+          user.email?.toLowerCase() === storedUser?.email?.toLowerCase()
+      );
+    if (
+      String(storedUser?.id) === "202451635" &&
+      !storedUser?.authId &&
+      !hasMatchingLocalAccount
+    ) {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.user);
+      } catch (error) {
+        console.warn("Could not remove the legacy local account from storage.", error);
+      }
+    }
+
+    try {
+      localStorage.removeItem(STORAGE_KEYS.flagged);
+      localStorage.removeItem(STORAGE_KEYS.stats);
+    } catch (error) {
+      console.warn("Could not remove legacy local dashboard data from storage.", error);
+    }
+  }
+
+  if (SUPABASE_ENABLED) {
     const supabaseDefaults = [
       [STORAGE_KEYS.savedIds, []],
-      [STORAGE_KEYS.stats, { activePosts: 0, pendingClaims: 0, resolvedItems: 0, registeredUsers: 0 }],
       [STORAGE_KEYS.prefs, { matchAlerts: true, claimUpdates: true, emailDigest: false }]
     ];
     supabaseDefaults.forEach(([key, val]) => {
@@ -168,12 +218,10 @@ function ensureAppData() {
     return;
   }
   const defaults = [
-    [STORAGE_KEYS.items, INITIAL_ITEMS],
-    [STORAGE_KEYS.claims, INITIAL_CLAIMS],
-    [STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS],
-    [STORAGE_KEYS.flagged, INITIAL_FLAGGED],
-    [STORAGE_KEYS.savedIds, ["8842"]],
-    [STORAGE_KEYS.stats, { activePosts: 142, pendingClaims: 8, resolvedItems: 389, registeredUsers: 2450 }],
+    [STORAGE_KEYS.items, []],
+    [STORAGE_KEYS.claims, []],
+    [STORAGE_KEYS.adminClaims, []],
+    [STORAGE_KEYS.savedIds, []],
     [STORAGE_KEYS.prefs, { matchAlerts: true, claimUpdates: true, emailDigest: false }]
   ];
   defaults.forEach(([key, val]) => {
@@ -182,7 +230,14 @@ function ensureAppData() {
 }
 
 function getCurrentUser() {
-  return readStorage(STORAGE_KEYS.user, DEFAULT_USER);
+  return readStorage(STORAGE_KEYS.user, {
+    id: "",
+    name: "Guest",
+    email: "",
+    department: "",
+    role: "Guest",
+    avatar: "assets/images/avatar-placeholder.svg"
+  });
 }
 
 function getItems() {
@@ -191,7 +246,7 @@ function getItems() {
     return readStorage(STORAGE_KEYS.items, []);
   }
   ensureAppData();
-  return readStorage(STORAGE_KEYS.items, INITIAL_ITEMS);
+  return readStorage(STORAGE_KEYS.items, []);
 }
 
 function getClaims() {
@@ -200,7 +255,7 @@ function getClaims() {
     return readStorage(STORAGE_KEYS.claims, []);
   }
   ensureAppData();
-  return readStorage(STORAGE_KEYS.claims, INITIAL_CLAIMS);
+  return readStorage(STORAGE_KEYS.claims, []);
 }
 
 function getAdminClaims() {
@@ -209,7 +264,7 @@ function getAdminClaims() {
     return readStorage(STORAGE_KEYS.adminClaims, []);
   }
   ensureAppData();
-  return readStorage(STORAGE_KEYS.adminClaims, INITIAL_ADMIN_CLAIMS);
+  return readStorage(STORAGE_KEYS.adminClaims, []);
 }
 
 async function saveItems(items) {
@@ -273,12 +328,12 @@ function createItemCardHTML(item, savedIds) {
   const isSaved = savedIds.includes(item.id);
   const statusClass = item.status === "resolved" ? "badge-resolved" : item.status === "found" ? "badge-found" : "badge-lost";
   const dotClass = item.status === "found" ? "dot-found" : "dot-lost";
-  const imgSrc = safeImageSrc(item.image, "assets/images/navy-flask.jpg");
+  const imgSrc = safeImageSrc(item.image);
 
   return `
     <article class="item-card" data-id="${escapeHtml(item.id)}">
       <a href="item-details.html?id=${encodeURIComponent(item.id)}" class="item-card-media">
-        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/navy-flask.jpg';">
+        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/images/item-placeholder.svg';">
         <div class="item-card-badges">
           <span class="badge ${statusClass}">
             <span class="status-dot ${dotClass}"></span>
@@ -307,13 +362,7 @@ function createItemCardHTML(item, savedIds) {
 }
 
 function getUserAvatar(user) {
-  if (
-    SUPABASE_ENABLED &&
-    (!user.avatar || user.avatar === "assets/images/avatar-sarah.jpg")
-  ) {
-    return "assets/images/avatar-placeholder.svg";
-  }
-  return user.avatar || "assets/images/avatar-sarah.jpg";
+  return user.avatar || "assets/images/avatar-placeholder.svg";
 }
 
 function updateHeaderAvatars() {
@@ -332,16 +381,9 @@ function initHeaderWidgets() {
     notifPanel.innerHTML = `
       <div class="notif-header">
         <span>Campus Alerts</span>
-        <button type="button" class="btn btn-sm btn-secondary" id="clearNotifBtn">Mark read</button>
       </div>
-      ${INITIAL_NOTIFICATIONS.map((n) => `
-        <div class="notif-item">
-          <div>${escapeHtml(n.text)}</div>
-          <div class="notif-item-time">${escapeHtml(n.time)}</div>
-        </div>
-      `).join("")}
+      <div class="empty-state"><p>No notifications yet.</p></div>
     `;
-
     notifBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       notifPanel.classList.toggle("hidden");
@@ -353,12 +395,6 @@ function initHeaderWidgets() {
       }
     });
 
-    document.getElementById("clearNotifBtn").addEventListener("click", () => {
-      const dot = notifBtn.querySelector(".notif-dot");
-      if (dot) dot.classList.add("hidden");
-      notifPanel.classList.add("hidden");
-      showToast("All notifications marked as read");
-    });
   }
 
   document.querySelectorAll("[data-go-back]").forEach((btn) => {

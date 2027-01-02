@@ -12,9 +12,8 @@ function getQueryId() {
 function renderItemDetails() {
   const itemId = getQueryId();
   const items = getItems();
-  activeItem = itemId
-    ? items.find((i) => i.id === itemId)
-    : items.find((i) => i.id === "8842") || items[0];
+  document.querySelector("main.narrow-container").setAttribute("aria-busy", "false");
+  activeItem = itemId ? items.find((i) => i.id === itemId) : null;
   if (!activeItem || !canViewResolvedItem(activeItem)) {
     activeItem = null;
     const main = document.querySelector("main.narrow-container");
@@ -30,15 +29,18 @@ function renderItemDetails() {
     return;
   }
 
+  document.getElementById("itemDetailsLoading").classList.add("hidden");
+  document.getElementById("itemDetailsContent").classList.remove("hidden");
+
   const savedIds = getSavedIds();
   const isSaved = savedIds.includes(activeItem.id);
 
   const detailImg = document.getElementById("detailImage");
   detailImg.onerror = () => {
     detailImg.onerror = null;
-    detailImg.src = "assets/images/navy-flask.jpg";
+    detailImg.src = "assets/images/item-placeholder.svg";
   };
-  detailImg.src = safeImageSrc(activeItem.image, "assets/images/navy-flask.jpg");
+  detailImg.src = safeImageSrc(activeItem.image);
   detailImg.alt = activeItem.title;
 
   const statusBadge = document.getElementById("detailStatusBadge");
@@ -52,9 +54,9 @@ function renderItemDetails() {
   document.getElementById("detailTitle").textContent = activeItem.title;
   document.getElementById("detailSubtitle").textContent = activeItem.subtitle || "Campus item report";
   document.getElementById("detailFieldNote").textContent = activeItem.description;
-  document.getElementById("detailLoggedBy").textContent = activeItem.loggedBy || "Campus Safety";
-  document.getElementById("detailHeldAt").textContent = activeItem.heldAt || "Student Affairs";
-  document.getElementById("detailLevel").textContent = activeItem.verificationLevel || "Level 2";
+  document.getElementById("detailLoggedBy").textContent = activeItem.loggedBy || "Not specified";
+  document.getElementById("detailHeldAt").textContent = activeItem.heldAt || "Not specified";
+  document.getElementById("detailLevel").textContent = activeItem.verificationLevel || "Not specified";
 
   const bookmarkBtn = document.getElementById("detailBookmarkBtn");
   bookmarkBtn.classList.toggle("saved", isSaved);
@@ -192,15 +194,6 @@ function initDetailsPage() {
       }
       writeStorage(STORAGE_KEYS.claims, [newClaim, ...claims]);
       writeStorage(STORAGE_KEYS.adminClaims, [newAdminClaim, ...adminClaims]);
-
-      const stats = readStorage(STORAGE_KEYS.stats, {
-        activePosts: 142,
-        pendingClaims: 8,
-        resolvedItems: 389,
-        registeredUsers: 2450
-      });
-      stats.pendingClaims += 1;
-      writeStorage(STORAGE_KEYS.stats, stats);
 
       messageEl.innerHTML = `Ownership claim <strong>${newClaimId}</strong> submitted! <a href="my-claims.html" class="text-link">View My Claims</a>`;
       messageEl.className = "form-message success";

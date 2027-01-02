@@ -15,14 +15,18 @@
         <h1 class="header-title">Item Details</h1>
       </div>
       <a href="profile.html" class="avatar-link" aria-label="Go to Profile">
-        <img src="assets/images/avatar-sarah.jpg" alt="Student avatar" data-user-avatar>
+        <img src="assets/images/avatar-placeholder.svg" alt="Student avatar" data-user-avatar>
       </a>
     </div>
   </header>
 
-  <main class="narrow-container">
+  <main class="narrow-container" aria-busy="true">
+    <section id="itemDetailsLoading" class="card" role="status" aria-live="polite">
+      Loading item details...
+    </section>
+    <div id="itemDetailsContent" class="hidden">
     <section class="detail-hero">
-      <img id="detailImage" src="assets/images/airpods-pro.jpg" alt="Reported item" class="detail-hero-img">
+      <img id="detailImage" src="" alt="Reported item" class="detail-hero-img">
       <div class="detail-hero-top">
         <span id="detailStatusBadge" class="badge badge-found">FOUND PROPERTY</span>
         <div class="detail-top-actions">
@@ -31,23 +35,23 @@
         </div>
       </div>
       <div class="detail-hero-bar">
-        <span class="flex-between"><span data-icon="pin" data-icon-size="svg-icon-sm"></span> <span id="detailLocationBar">Building A - Room 204</span></span>
-        <span class="flex-between"><span data-icon="clock" data-icon-size="svg-icon-sm"></span> <span id="detailTimeBar">2h ago</span></span>
+        <span class="flex-between"><span data-icon="pin" data-icon-size="svg-icon-sm"></span> <span id="detailLocationBar"></span></span>
+        <span class="flex-between"><span data-icon="clock" data-icon-size="svg-icon-sm"></span> <span id="detailTimeBar"></span></span>
       </div>
     </section>
 
     <section class="detail-meta-row">
       <div>
         <div class="detail-kicker-row">
-          <span id="detailCategory" class="detail-category">ELECTRONICS</span>
+          <span id="detailCategory" class="detail-category"></span>
           <span class="custodian-pill">Custodian Logged</span>
         </div>
-        <h2 id="detailTitle" class="detail-title">AirPods Pro (2nd Gen)</h2>
-        <p id="detailSubtitle" class="detail-subtitle">MagSafe Charging Case included</p>
+        <h2 id="detailTitle" class="detail-title"></h2>
+        <p id="detailSubtitle" class="detail-subtitle"></p>
       </div>
       <div class="ref-box">
         <span class="ref-label">Ref ID</span>
-        <span id="detailRefId" class="ref-code">#8842</span>
+        <span id="detailRefId" class="ref-code"></span>
       </div>
     </section>
 
@@ -61,14 +65,14 @@
         <div class="custodian-icon" data-icon="shield"></div>
         <div>
           <div class="custodian-key">Logged By</div>
-          <div id="detailLoggedBy" class="custodian-val">Campus Safety</div>
+          <div id="detailLoggedBy" class="custodian-val"></div>
         </div>
       </div>
       <div class="custodian-card">
         <div class="custodian-icon" data-icon="building"></div>
         <div>
           <div class="custodian-key">Held At</div>
-          <div id="detailHeldAt" class="custodian-val">Student Affairs</div>
+          <div id="detailHeldAt" class="custodian-val"></div>
         </div>
       </div>
     </section>
@@ -81,7 +85,7 @@
           <div class="callout-sub">Proof of ownership required</div>
         </div>
       </div>
-      <span id="detailLevel" class="level-badge">Level 2</span>
+      <span id="detailLevel" class="level-badge"></span>
     </section>
 
     <section class="card">
@@ -97,7 +101,7 @@
         <div class="form-group">
           <label for="ownershipDesc" class="form-label">Ownership Description</label>
           <div class="input-box">
-            <textarea id="ownershipDesc" class="form-textarea" placeholder="e.g. Case has small scratch on bottom hinge, device is named 'Sam's AirPods'..." required></textarea>
+            <textarea id="ownershipDesc" class="form-textarea" placeholder="e.g. Describe a scratch, label, serial number, or purchase detail..." required></textarea>
           </div>
         </div>
 
@@ -110,7 +114,7 @@
           <input type="file" id="claimEvidenceInput" accept="image/*" class="hidden">
 
           <div id="evidencePreviewWrap" class="evidence-preview-wrap hidden">
-            <img id="evidencePreviewImg" src="assets/images/airpods-pro.jpg" alt="Claim evidence preview" class="evidence-preview-thumb">
+            <img id="evidencePreviewImg" src="" alt="Claim evidence preview" class="evidence-preview-thumb">
             <span id="evidencePreviewName" class="callout-sub">evidence.jpg</span>
           </div>
         </div>
@@ -121,6 +125,7 @@
         </div>
       </form>
     </section>
+    </div>
   </main>
 
   <nav class="bottom-nav" aria-label="Bottom navigation">
@@ -148,7 +153,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
   <script src="js/supabase.js"></script>
-  <script src="js/data.js"></script>
   <script src="js/main.js"></script>
   <script src="js/item-details.js"></script>
 </body>

@@ -14,7 +14,10 @@ function renderExploreFeed() {
   if (!grid) return;
 
   const allItems = getItems().filter(
-    (item) => (item.approvalStatus || "Approved") === "Approved" && canViewResolvedItem(item)
+    (item) =>
+      item.status !== "resolved" &&
+      (item.approvalStatus || "Approved") === "Approved" &&
+      canViewResolvedItem(item)
   );
   const savedIds = getSavedIds();
 

@@ -18,6 +18,6 @@ set role = 'Admin'
 where email = 'admin@smuct.ac.bd';
 ```
 
-The configured app uses Supabase Auth for signup, sign-in, and password recovery, and Supabase for item reports and ownership claims. A new project starts with an empty feed; users add reports through the app. Public item reading and owner/admin write access are controlled by row-level security. Bookmarks, notification preferences, demo moderation flags, and dashboard sample statistics still use browser storage.
+The configured app uses Supabase Auth for signup, sign-in, and password recovery, and Supabase for item reports and ownership claims. A new project starts with an empty feed; users add reports through the app. Public item reading and owner/admin write access are controlled by row-level security. In offline mode, accounts, reports, claims, and bookmarks are stored in the current browser and start empty; they are not synced between devices. Offline account flows do not verify institutional identity and are for local preview only. Notifications are empty until a notification source is connected.
 
-If the Supabase URL/key are left as placeholders, the app continues to run in its original local demo mode.
+If the Supabase URL/key are not configured, the app continues to run in offline mode with locally stored data.

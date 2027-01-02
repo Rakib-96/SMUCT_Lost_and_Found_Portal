@@ -26,20 +26,11 @@ function initLoginForm() {
   const idInput = document.getElementById("loginIdentifier");
   const pwInput = document.getElementById("loginPassword");
   const msgEl = document.getElementById("loginMessage");
-  if (SUPABASE_CONFIGURED) {
-    document.querySelector(".demo-fill-row")?.classList.add("hidden");
-  }
   if (SUPABASE_CONFIGURED && !SUPABASE_ENABLED) {
     showAuthMsg(msgEl, "Supabase could not load. Check your connection and reload.", "error");
     form.querySelector('[type="submit"]').disabled = true;
     return;
   }
-
-  document.getElementById("demoStudentBtn")?.addEventListener("click", () => {
-    idInput.value = "sarah.202451635@smuct.ac.bd";
-    pwInput.value = "smuct2026";
-    showAuthMsg(msgEl, "Student demo credentials filled. Click Log In.", "success");
-  });
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -92,9 +83,12 @@ function initLoginForm() {
 
     const users = readStorage(STORAGE_KEYS.usersList, []);
     const matched = users.find((u) => u.email.toLowerCase() === idVal.toLowerCase() || u.id === idVal);
-    const safeUser = matched
-      ? { ...matched, role: matched.role === "Staff" ? "Staff" : "Student" }
-      : { ...DEFAULT_USER, email: idVal.includes("@") ? idVal : DEFAULT_USER.email, role: "Student" };
+    if (!matched) {
+      showAuthMsg(msgEl, "No local account found. Create an account first.", "error");
+      return;
+    }
+
+    const safeUser = { ...matched, role: matched.role === "Staff" ? "Staff" : "Student" };
     writeStorage(STORAGE_KEYS.user, safeUser);
     showAuthMsg(msgEl, "Signed in! Opening Explore Feed...", "success");
     setTimeout(() => { window.location.href = "home.html"; }, 400);
@@ -260,7 +254,7 @@ function initSignupForm() {
       return;
     }
 
-    const newUser = { id, name, email, department, role: "Student", avatar: "assets/images/avatar-sarah.jpg" };
+    const newUser = { id, name, email, department, role: "Student", avatar: "assets/images/avatar-placeholder.svg" };
     writeStorage(STORAGE_KEYS.usersList, [...readStorage(STORAGE_KEYS.usersList, []), newUser]);
     writeStorage(STORAGE_KEYS.user, newUser);
     showAuthMsg(msgEl, "Account created! Redirecting to campus feed...", "success");

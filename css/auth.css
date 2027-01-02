@@ -152,17 +152,6 @@
   color: var(--text-muted);
 }
 
-/* Demo Quick Access */
-.demo-fill-row {
-  margin-top: 14px;
-  display: flex;
-  gap: 8px;
-}
-
-.demo-fill-row .btn {
-  flex: 1;
-}
-
 /* Guidelines Checkbox */
 .checkbox-row {
   display: flex;
