@@ -1,7 +1,7 @@
 # SMUCT Lost & Found Portal
 
 ## Supabase setup
-
+live demo link :  https://rakib-96.github.io/SMUCT_Lost_and_Found_Portal/
 The app uses Supabase directly from the browser; an Express server is not required.
 
 1. Create a Supabase project and open **SQL Editor**.
